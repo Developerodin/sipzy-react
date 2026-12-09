@@ -144,7 +144,7 @@ Path pattern: `/assets/products-webp/16/{image}`
 | File | Note |
 |------|------|
 | `16/sipzy-jamun-cask-16pct-330ml tilted.png` | Unused by current JS |
-| `16/steel cap.png` | Desktop ritual-grid wheel reveal (`Ritual.jsx`) |
+| `16/steel cap.png` | Desktop ritual-grid wheel reveal (`Ritual.jsx`); IntroStory orbit center (`IntroStory.jsx`) |
 
 **Placement:** Only inside dynamically rendered `.product-card > img` in `[data-product-rail]`. Alt: `Sipzy {name} {8|16}% bottle`. `loading="lazy"`.
 
@@ -165,7 +165,7 @@ Path pattern: `/assets/products-webp/16/{image}`
 | Header | white + black logos |
 | Hero | poster + web/mobile mp4 |
 | Ticker | none (text only) |
-| Intro | none |
+| Intro | `16/steel cap.png` centered in `.intro-orbit-cap` |
 | From fruit | 7 fruit PNGs + 7 × 8% bottle PNGs (cycled) |
 | Find Sipzy | 5 × 16% bottle PNGs |
 | Range | 7 or 5 webps per toggle |

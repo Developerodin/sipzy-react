@@ -121,8 +121,7 @@ input {
   text-decoration: none;
   text-transform: uppercase;
 }
-.header-pill,
-.contact-pill {
+.header-pill {
   justify-self: end;
   display: inline-flex;
   align-items: center;
@@ -140,8 +139,7 @@ input {
     color 180ms ease,
     background 180ms ease;
 }
-.header-pill:hover,
-.contact-pill:hover {
+.header-pill:hover {
   transform: translateY(-2px);
   color: white;
   background: var(--ink);
@@ -397,6 +395,58 @@ input {
 .display-copy em {
   color: var(--purple);
 }
+.intro-wave {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding-bottom: 0;
+  margin-bottom: 0;
+  line-height: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  vertical-align: top;
+}
+.intro-wave__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.intro-wave__visual {
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+.intro-wave__glyphs {
+  display: block;
+}
+.intro-wave__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.intro-wave__char {
+  display: inline-block;
+  will-change: transform;
+}
+.intro-wave__char--space {
+  white-space: pre;
+}
+.intro-wave__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  visibility: hidden;
+}
 .intro-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -409,12 +459,17 @@ input {
   font-size: clamp(1.05rem, 1.45vw, 1.28rem);
   line-height: 1.7;
 }
-.intro-orbit {
+.intro-orbit-wrap {
   position: absolute;
   right: 4rem;
   top: 3rem;
   width: 15rem;
   height: 15rem;
+  pointer-events: none;
+}
+.intro-orbit {
+  position: absolute;
+  inset: 0;
   border: 1px solid var(--line);
   border-radius: 50%;
   animation: spin 18s linear infinite;
@@ -426,7 +481,7 @@ input {
   border: 1px dashed rgba(127, 49, 243, 0.4);
   border-radius: 50%;
 }
-.intro-orbit span {
+.intro-orbit > span {
   position: absolute;
   padding: 0.45rem 0.7rem;
   color: white;
@@ -434,14 +489,65 @@ input {
   border-radius: 99px;
   font-weight: 700;
 }
-.intro-orbit span:first-child {
+.intro-orbit > span:first-child {
   left: -1rem;
   top: 45%;
 }
-.intro-orbit span:last-child {
+.intro-orbit > span:last-child {
   right: -1rem;
   top: 45%;
   background: var(--pink);
+}
+.intro-orbit-cap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: default;
+  z-index: 1;
+}
+.intro-orbit-cap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+.intro-orbit-cap__shine {
+  position: absolute;
+  inset: -30%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.15) 46%,
+    rgba(255, 255, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0.15) 54%,
+    transparent 62%
+  );
+  transform: translate3d(-130%, 0, 0) skewX(-18deg);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.intro-orbit-cap:hover .intro-orbit-cap__shine,
+.intro-orbit-cap:focus-visible .intro-orbit-cap__shine {
+  animation: intro-cap-shine 1.4s cubic-bezier(0.15, 0.85, 0.25, 1) forwards;
+}
+@keyframes intro-cap-shine {
+  0% {
+    transform: translate3d(-130%, 0, 0) skewX(-18deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(130%, 0, 0) skewX(-18deg);
+    opacity: 1;
+  }
 }
 @keyframes spin {
   to {
@@ -1573,6 +1679,8 @@ input {
   border-color: var(--purple);
 }
 .manifesto-inner {
+  position: relative;
+  z-index: 1;
   max-width: 76rem;
   margin: auto;
   text-align: center;
@@ -1592,6 +1700,120 @@ input {
   margin: 1.35rem auto 0;
   font-size: clamp(1.05rem, 1.7vw, 1.35rem);
   line-height: 1.65;
+}
+
+/* Procedural soda-fizz burst (sides only; see useManifestoFizz) */
+.manifesto-fizz {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.manifesto-bubble {
+  position: absolute;
+  left: var(--x, 8%);
+  bottom: -6%;
+  width: var(--size, 12px);
+  height: var(--size, 12px);
+  margin-left: calc(var(--size, 12px) / -2);
+  /* Constant-speed rise + gentle net drift — no ease-out wave */
+  animation: manifesto-fizz-rise var(--rise-dur, 3s) var(--delay, 0s) linear
+    both;
+  will-change: transform;
+}
+.manifesto-bubble__orb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 32% 28%,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(255, 255, 255, 0.24) 38%,
+      rgba(255, 255, 255, 0.08) 62%,
+      rgba(255, 255, 255, 0.02) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    inset -1px -2px 3px rgba(255, 255, 255, 0.15);
+  opacity: 0;
+  /* Independent horizontal wobble + fade — own timing per bubble */
+  animation:
+    manifesto-fizz-wobble var(--wobble-dur, 0.9s) var(--wobble-phase, 0s)
+      ease-in-out infinite alternate,
+    manifesto-fizz-fade var(--rise-dur, 3s) var(--delay, 0s) linear both;
+  will-change: transform, opacity;
+}
+.manifesto-bubble.is-pop .manifesto-bubble__orb {
+  animation:
+    manifesto-fizz-wobble var(--wobble-dur, 0.9s) var(--wobble-phase, 0s)
+      ease-in-out infinite alternate,
+    manifesto-fizz-pop-orb var(--rise-dur, 1.5s) var(--delay, 0s) linear both;
+}
+/* Steady vertical climb; horizontal drift is linear (not mid-path surges) */
+@keyframes manifesto-fizz-rise {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 0px), -112vh, 0);
+  }
+}
+@keyframes manifesto-fizz-wobble {
+  from {
+    transform: translate3d(calc(var(--wobble, 8px) * -1), 0, 0);
+  }
+  to {
+    transform: translate3d(var(--wobble, 8px), 0, 0);
+  }
+}
+@keyframes manifesto-fizz-fade {
+  0% {
+    opacity: 0;
+    scale: 0.7;
+  }
+  6% {
+    opacity: 0.88;
+    scale: 1;
+  }
+  82% {
+    opacity: 0.7;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+/* Linear rise until mid-flight burst (shorter --rise-dur on .is-pop) */
+@keyframes manifesto-fizz-pop-orb {
+  0% {
+    opacity: 0;
+    scale: 0.7;
+  }
+  8% {
+    opacity: 0.9;
+    scale: 1;
+  }
+  /* Hold until pop threshold — stop % approximated; JS sets shorter rise */
+  55% {
+    opacity: 0.85;
+    scale: 1.05;
+  }
+  62% {
+    opacity: 1;
+    scale: 1.65;
+  }
+  68% {
+    opacity: 0;
+    scale: 1.95;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.2;
+  }
 }
 
 .contact {
@@ -1636,18 +1858,6 @@ input {
     background-size: 200% 170%;
     background-position: -80% 100%;
   }
-}
-.contact-pill {
-  align-self: center;
-  width: fit-content;
-  margin-top: 1.75rem;
-  margin-inline: auto;
-  padding: 1.1rem 1.5rem;
-  font-size: 0.9rem;
-}
-.contact-pill:hover {
-  color: var(--ink);
-  background: white;
 }
 .site-footer {
   display: grid;
@@ -1710,11 +1920,14 @@ input {
   .ritual-head {
     grid-template-columns: 1fr;
   }
-  .intro-orbit {
+  .intro-orbit-wrap {
     right: -2rem;
     width: 10rem;
     height: 10rem;
     opacity: 0.45;
+  }
+  .intro-orbit::before {
+    inset: 1.6rem;
   }
   .duo {
     grid-template-columns: 1fr;
@@ -1850,6 +2063,21 @@ input {
   html {
     scroll-behavior: auto;
   }
+  .intro-wave {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    cursor: default;
+  }
+  .intro-wave__char {
+    transform: none !important;
+  }
+  .intro-wave__svg {
+    display: none;
+  }
+  .intro-orbit-cap:hover .intro-orbit-cap__shine,
+  .intro-orbit-cap:focus-visible .intro-orbit-cap__shine {
+    animation: none;
+  }
   *,
   *::before,
   *::after {
@@ -1888,6 +2116,9 @@ input {
   .find-ripple.is-burst {
     animation: none;
     opacity: 0;
+  }
+  .manifesto-fizz {
+    display: none;
   }
   .find-detail.is-visible .find-detail-name,
   .find-detail.is-visible .find-detail-abv,

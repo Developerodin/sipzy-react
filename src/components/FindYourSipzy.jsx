@@ -50,9 +50,6 @@ export default function FindYourSipzy() {
                       decoding="async"
                       draggable="false"
                     />
-                    <span className="find-orbit-label">
-                      {bottle.name.split(' ')[0]}
-                    </span>
                   </button>
                 ))}
               </div>

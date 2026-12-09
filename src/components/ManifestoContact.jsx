@@ -1,10 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { useScroll } from '../context/ScrollContext'
+import { useManifestoFizz } from '../hooks/useManifestoFizz'
 import { getPrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
 export default function ManifestoContact() {
   const sectionRef = useRef(null)
+  const fizzRef = useRef(null)
   const { registerContactCover, isScrollingDown, scrollTo } = useScroll()
+
+  useManifestoFizz(fizzRef)
 
   useEffect(() => {
     const section = sectionRef.current
@@ -151,6 +155,11 @@ export default function ManifestoContact() {
             data-mc-from
           >
             <div className="manifesto-shape" aria-hidden="true" />
+            <div
+              className="manifesto-fizz"
+              ref={fizzRef}
+              aria-hidden="true"
+            />
             <div className="manifesto-inner section-pad reveal">
               <p className="kicker">Our kind of night</p>
               <h2>
@@ -176,9 +185,6 @@ export default function ManifestoContact() {
               <br />
               <em className="pour-fill">next pour pop.</em>
             </h2>
-            <a className="contact-pill reveal" href="mailto:hello@sipzy.in">
-              hello@sipzy.in <span aria-hidden="true">↗</span>
-            </a>
           </section>
         </div>
       </div>

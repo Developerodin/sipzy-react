@@ -214,7 +214,9 @@ Brand statement late in the page (after duo compare, before manifesto).
 ### DOM
 
 ```
-.intro-orbit (8% / 16% decorative spans)
+.intro-orbit-wrap
+  .intro-orbit (8% / 16% decorative spans; spins)
+  .intro-orbit-cap (upright steel cap + hover shine)
 .kicker.reveal
 h2.display-copy.reveal
 .intro-grid.reveal → two paragraphs
@@ -224,11 +226,13 @@ h2.display-copy.reveal
 
 - Cream section; purple accents on kicker/display
 - `.intro-grid`: two columns on desktop → one column ≤900px
-- `.intro-orbit`: absolute decorative ring; smaller/right-shifted ≤900px
+- `.intro-orbit-wrap`: absolute decorative ring; smaller/right-shifted ≤900px
+- Cap stays upright and centered in the dashed inner ring; rings/pills spin around it
 
 ### Behavior
 
 - Reveal-on-scroll only (no scrub)
+- Cap hover/focus: one-shot left→right slanted shine sweep (disabled under reduced motion)
 
 ---
 
@@ -402,7 +406,7 @@ Sticky horizontal push: orange manifesto slides away; cream contact slides in.
 .mc-sticky > .mc-stage
   section.manifesto.mc-panel[data-mc-from]
   section#contact.contact.mc-panel[data-mc-to]
-    .pour-fill em, a.contact-pill mailto:hello@sipzy.in
+    .pour-fill em
 .mc-spacer[data-mc-spacer]  (100vh)
 ```
 
@@ -422,10 +426,11 @@ Sticky horizontal push: orange manifesto slides away; cream contact slides in.
 
 - Orange bg; pink/purple ring decorations via `::before`/`::after`
 - Huge Fraunces headline; ink `<em>`
+- One-shot fizzy bubble burst on enter (`.manifesto-fizz` / `useManifestoFizz`): procedural translucent bubbles in left/right gutters (~3s rise, a few pop); slides away with `[data-mc-from]`; skipped under reduced motion
 
 ### Contact visual
 
-- Cream; mailto pill; pour-fill gradient text effect when filled
+- Cream; pour-fill gradient text effect when filled
 
 ---
 
