@@ -6,7 +6,6 @@ import SkipLink from './components/SkipLink'
 import SiteHeader from './components/SiteHeader'
 import HeroScroll from './components/HeroScroll'
 import Ritual from './components/Ritual'
-import FromFruitToSipzy from './components/FromFruitToSipzy'
 import FindYourSipzy from './components/FindYourSipzy'
 import RangeSection from './components/RangeSection'
 import DuoCompare from './components/DuoCompare'
@@ -27,7 +26,6 @@ function SipzySite() {
       <main id="main">
         <HeroScroll />
         <Ritual />
-        <FromFruitToSipzy />
         <FindYourSipzy />
         <RangeSection />
         <DuoCompare />

@@ -16,6 +16,28 @@ Remote: `https://github.com/Developerodin/sipzy-react`
 - Styles: `src/styles/styles.css` (ported vanilla; class names preserved)
 - Lint: `oxlint`
 
+## GSAP agent skills (required for motion work)
+
+Official GreenSock skills live in `.agents/skills/`. **Read the matching `SKILL.md` before editing or adding GSAP / scroll animation** — do not improvise ScrollTrigger/React cleanup patterns from memory.
+
+| Skill | Path | Use when |
+|-------|------|----------|
+| `gsap-scrolltrigger` | `.agents/skills/gsap-scrolltrigger/SKILL.md` | Scrub, pin, triggers, refresh, Lenis ↔ ScrollTrigger coupling (hero, find, manifesto) |
+| `gsap-react` | `.agents/skills/gsap-react/SKILL.md` | Hooks, refs, `gsap.context()` / `useGSAP`, effect cleanup in React |
+| `gsap-core` | `.agents/skills/gsap-core/SKILL.md` | Tweens, easing, stagger, `gsap.matchMedia()` / reduced-motion |
+| `gsap-timeline` | `.agents/skills/gsap-timeline/SKILL.md` | Sequencing / choreography (ticker, ritual, multi-step sections) |
+| `gsap-performance` | `.agents/skills/gsap-performance/SKILL.md` | Jank, transforms vs layout, ScrollTrigger batching |
+| `gsap-utils` | `.agents/skills/gsap-utils/SKILL.md` | `clamp` / `mapRange` / `snap` helpers (soft-snap, progress mapping) |
+| `gsap-plugins` | `.agents/skills/gsap-plugins/SKILL.md` | Plugin registration; only if adding plugins beyond ScrollTrigger |
+
+Sipzy-specific overrides (skills teach general GSAP; this repo wins on conflict):
+
+- Smooth scroll is **Lenis**, not ScrollSmoother — keep the bridge in `ScrollContext` / soft-snap.
+- Honor existing `prefers-reduced-motion` branches; prefer `matchMedia` patterns from `gsap-core` when adding new motion.
+- Preserve class names and verify breakpoints listed under Constraints.
+
+Install / restore: `npx skills add https://github.com/greensock/gsap-skills` (lockfile: `skills-lock.json`). Skipped: `gsap-frameworks` (Vue/Svelte only).
+
 ## Commands
 
 ```bash
@@ -35,24 +57,24 @@ Wrapped in `ScrollProvider`:
 1. `SkipLink` / `SiteHeader`
 2. `HeroScroll` — scroll-scrubbed bottle film + ticker
 3. `Ritual` — Chill / Pop / Sipzy serve guide
-4. `FromFruitToSipzy` — locked fruit→bottle flavour loop (FTS)
-5. `FindYourSipzy` — 16% bottle orbit
-6. `RangeSection` — 8% / 16% product rail
-7. `DuoCompare` — 8% vs 16% panels
-8. `IntroStory` — brand statement
-9. `ManifestoContact` — sticky horizontal push → contact
-10. `SiteFooter`
+4. `FindYourSipzy` — 16% bottle orbit
+5. `RangeSection` — 8% / 16% product rail
+6. `DuoCompare` — 8% vs 16% panels
+7. `IntroStory` — brand statement
+8. `ManifestoContact` — sticky horizontal push → contact
+9. `SiteFooter`
 
 ## Key directories
 
 | Path | Role |
 |------|------|
 | `src/components/` | Section UI |
-| `src/hooks/` | Hero scrub, FTS, find orbit, reveal, anchors, reduced motion |
+| `src/hooks/` | Hero scrub, find orbit, reveal, anchors, reduced motion |
 | `src/context/ScrollContext.jsx` | Lenis + ScrollTrigger bridge |
 | `src/lib/scroll/softSnap.js` | Soft magnetic snap helpers |
-| `src/data/` | `products`, `fruitFlavours`, `findBottles` |
+| `src/data/` | `products`, `findBottles` |
 | `public/assets/` | Media; reference as `/assets/...` in JSX and CSS |
+| `.agents/skills/gsap-*` | Official GSAP skills — read before motion/scroll changes |
 | `docs/SECTION-MAP.md` | Layout, breakpoints, scroll/hover behavior (source of truth) |
 | `docs/ASSETS.md` | Asset inventory and path rules |
 
@@ -60,7 +82,7 @@ Wrapped in `ScrollProvider`:
 
 - Preserve existing class names so `styles.css` keeps applying.
 - Honor `prefers-reduced-motion` branches everywhere motion exists.
-- Soft-snap / Lenis / ScrollTrigger coupling is load-bearing for hero, FTS, find, and manifesto→contact — change carefully and verify at **375 / 640 / 747 / 768 / 900 / 1280 / 1440**.
-- Range cards use **webp** under `/assets/products-webp/{8\|16}/`; FTS / Find / Duo use **PNG** cutouts under `/assets/bottles/`.
+- Soft-snap / Lenis / ScrollTrigger coupling is load-bearing for hero, find, and manifesto→contact — change carefully and verify at **375 / 640 / 747 / 768 / 900 / 1280 / 1440**.
+- Range cards use **webp** under `/assets/products-webp/{8\|16}/`; Find / Duo use **PNG** cutouts under `/assets/bottles/`.
 - Do not invent asset paths; check `docs/ASSETS.md` and `src/data/*`.
 - Prefer small, focused changes over broad restyles.

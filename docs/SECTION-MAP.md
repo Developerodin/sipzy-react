@@ -43,12 +43,12 @@ Paths below use site-root form `assets/...`. In the React app serve them from `p
 
 | Query | Used for |
 |-------|----------|
-| `max-width: 640px` | Hero mobile video + copy; FTS opener; Find field; pad; product rail columns |
+| `max-width: 640px` | Hero mobile video + copy; Find field; pad; product rail columns |
 | `max-width: 747px` / `min-width: 748px` | Find Sipzy orbit layout (stack vs open grid with story) |
-| `max-width: 768px` | FTS compact (3 frags, spacer height, copy positions) |
+| `min-width: 768px` | Find head spacing |
 | `max-width: 900px` / `min-width: 901px` | Header nav hide; duo/ritual stack; ritual card sticky stack; ritual stagger delays |
 | `(hover: hover) and (pointer: fine)` | Find orbit pointer gravity (desktop-like only) |
-| `prefers-reduced-motion: reduce` | Kill animations; simplify hero/FTS/find/duo/mc/ritual |
+| `prefers-reduced-motion: reduce` | Kill animations; simplify hero/find/duo/mc/ritual |
 
 ### Shared JS systems (`app.js`)
 
@@ -232,86 +232,7 @@ h2.display-copy.reveal
 
 ---
 
-## 5. From fruit to Sipzy — `#from-fruit` `[data-fruit-to-sipzy]`
-
-### Purpose
-
-Full-viewport locked auto-loop: fruit → fragment vortex → bottle reveal, cycling **7 × 8% flavours**. Horizontal prev/next; vertical scroll unlocks to leave.
-
-### DOM
-
-```
-.fts-sticky
-  .fts-bg
-  .fts-stage
-    .fts-bottle[data-fts-bottle] > img[data-fts-bottle-img]
-    .fts-frags → 6× .fts-frag[data-fts-frag]
-    .fts-fruit--main[data-fts-fruit] > img[data-fts-fruit-img]
-    .fts-fruit--next[data-fts-next] > img[data-fts-next-img]
-  .fts-copy
-    .fts-opener[data-fts-opener]
-    .fts-phase[data-fts-phase]
-    .fts-reveal[data-fts-reveal] (name/meta/line)
-    .fts-blurb[data-fts-blurb]
-  .fts-sr[data-fts-live]
-```
-
-### Layout
-
-- Section = one viewport shell (`100svh` / `100dvh`, `max-height: 100dvh`); no tall scrub spacer
-- Stage elements centered; bottle size `min(98.8vw, 46.8rem)` desktop / `min(111.8vw, 28.6rem)` ≤768px (1.3× prior); fruit/frags unchanged
-- Copy: opener top; reveal bottom-left; blurb right (desktop) / bottom clamped ≤768px
-- Accent wash via `--fts-accent` RGB triple on cream gradients
-
-### Flavour cycle order (from `fruitFlavours.js`)
-
-| # | id | Accent | Fruit | Bottle |
-|---|----|--------|-------|--------|
-| 0 | watermelon | `#ff3e8b` | fruits/watermelon.png | 07-watermelon-wave… |
-| 1 | mango | `#ff7a18` | fruits/mango.png | 03-mango-mood… |
-| 2 | orange | `#ff9a2e` | fruits/orange.png | 04-orange-voltage… |
-| 3 | cranberry | `#ff404c` | fruits/cranberry.png | 01-cranberry-affair… |
-| 4 | jamun | `#7f31f3` | fruits/Group 2.png | 02-jamun-shot… |
-| 5 | mojito | `#b7ed37` | fruits/mojito drift.png | 05-mojito-drift… |
-| 6 | lemonade | `#f6d94d` | fruits/lemonade twist.png | 06-lemonade-twist… |
-
-Timed pose driver (same pose math as before). Per-flavour `t` drives poses:
-
-| Phase (t) | Motion |
-|-----------|--------|
-| 0–0.12 | Fruit scale pulse |
-| 0.12–0.22 | Fruit fades |
-| 0.10–0.68 | Frags appear → vortex → collapse |
-| 0.48–0.68 | Bottle rises into place (+ blur on desktop) |
-| 0.66–0.78 | Name/meta/line + blurb pulse reveal |
-| 0.82–1 | Bottle exits; next fruit enters (wraps forever) |
-
-Settled hold: **2s** at `t = 0.78`, then auto-advance. Press-hold on stage pauses; release resumes slowly. Horizontal wheel/swipe → jump to settled prev/next. Vertical wheel/swipe → unlock and scroll to next/prev section. Click does nothing.
-
-Compact (`≤768px`): distance scale ~0.5–0.55; only **3** frags; hide `.fts-phase`.
-
-Classes: `.is-locked` / `.is-hot` while pinned; `.is-held` while press-holding; `.is-reduced`; bottle `.is-settled` when `t >= 0.68` (and before exit).
-
-### Reduced motion
-
-- First flavour settled bottle + copy static; no auto loop
-
-### JS entry
-
-- `useFruitToSipzy` timeline/loop driver (GSAP tweens + hold timer)
-
-### GSAP/Lenis
-
-- Soft-snap + lock engage only when the section is **≥50% revealed** (`ScrollTrigger` `start: 'top 50%'`, `end: 'bottom 50%'`). Soft-snap does **not** register `#from-fruit` while scrolling Ritual.
-- On enter from above (`onEnter`) or below (`onEnterBack`): interrupt soft-snap settle, paint seed, snap to section top (rAF re-align until flush), then Lenis `stop()`, lock, play watermelon intro then infinite loop
-- Soft-snap point is section top with a **symmetric** ±50% vh active band around the pin; capture radius is viewport-capped globally so mid-Ritual coasts cannot jump here
-- Vertical unlock scrolls clear of the half-reveal band and suppresses fruit snap briefly so soft-snap cannot re-lock
-- Leave / unlock always resets to seed (never leave mid-break frags painted)
-- `#from-fruit` deep-links to section top
-- Preload all fruit/bottle images before enabling loop
----
-
-## 6. Find your Sipzy — `#find` `[data-find-sipzy]`
+## 5. Find your Sipzy — `#find` `[data-find-sipzy]`
 
 ### Purpose
 
@@ -374,7 +295,7 @@ Interactive 16% bottle orbit (“flavour gravity”).
 
 ---
 
-## 7. Range — `#range` `.range-section`
+## 6. Range — `#range` `.range-section`
 
 ### Purpose
 
@@ -413,7 +334,7 @@ Interactive 16% bottle orbit (“flavour gravity”).
 
 ---
 
-## 8. Duo compare — `.duo` `[data-duo]`
+## 7. Duo compare — `.duo` `[data-duo]`
 
 ### Purpose
 
@@ -438,7 +359,7 @@ article.duo-panel--bold → copy + jamun-cask 16% PNG
 
 ---
 
-## 9. Ritual — `#ritual` `.ritual`
+## 8. Ritual — `#ritual` `.ritual`
 
 ### Purpose
 
@@ -469,7 +390,7 @@ Three-step serve guide early in the page (after hero ticker, before From fruit t
 
 ---
 
-## 10. Manifesto → Contact — `.mc-push` `[data-mc-push]` + `#contact`
+## 9. Manifesto → Contact — `.mc-push` `[data-mc-push]` + `#contact`
 
 ### Purpose
 
@@ -508,7 +429,7 @@ Sticky horizontal push: orange manifesto slides away; cream contact slides in.
 
 ---
 
-## 11. Footer — `.site-footer`
+## 10. Footer — `.site-footer`
 
 ### Purpose
 
@@ -527,7 +448,7 @@ Closing wordmark, tagline, anchors, legal.
 
 1. Preserve class names from this map so `styles.css` applies unchanged.
 2. Wire Lenis → ScrollTrigger `scrollerProxy` / ticker update before porting scrub sections.
-3. Port hero, FTS, find, mc-push as isolated hooks/components with identical math constants.
+3. Port hero, find, mc-push as isolated hooks/components with identical math constants.
 4. Keep all `prefers-reduced-motion` branches.
 5. Fonts: load DM Sans + Fraunces in React `index.html` exactly as vanilla.
 6. Theme color / meta description from vanilla head.

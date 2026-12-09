@@ -158,7 +158,7 @@ export function ScrollProvider({ children }) {
     }
   }, [])
 
-  /** Named scroll targets for deep links (e.g. from-fruit → section top). */
+  /** Named scroll targets for deep links (e.g. section id → scroll Y). */
   const registerSectionSnapTarget = useCallback((id, getY) => {
     sectionSnapTargetsRef.current.set(id, getY)
     return () => {
@@ -222,8 +222,10 @@ export function ScrollProvider({ children }) {
             })
           }
           return
+
         }
       }
+
     }
 
     if (lenis && !reduced && behavior !== 'auto') {
