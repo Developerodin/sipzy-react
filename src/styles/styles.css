@@ -377,6 +377,217 @@ input {
   }
 }
 
+/* —— 8% moods loop —— */
+.eight-moods {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100svh;
+  height: 100dvh;
+  min-height: 36rem;
+}
+.eight-moods-slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: clamp(5.5rem, 12vh, 7.5rem) var(--pad) clamp(1.6rem, 4vh, 2.8rem);
+  color: white;
+}
+.eight-moods-slide[data-tone='ink'] {
+  color: var(--ink);
+}
+.eight-moods-slide[data-moods-slide='1'] {
+  visibility: hidden;
+  opacity: 0;
+}
+.eight-moods-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.eight-moods-index {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(6rem, 22vw, 16rem);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  opacity: 0.14;
+  pointer-events: none;
+  user-select: none;
+}
+.eight-moods-title {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0;
+  width: min(100%, 78rem);
+  pointer-events: none;
+}
+.eight-moods-left,
+.eight-moods-right {
+  position: relative;
+  z-index: 1;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(2.6rem, 8vw, 8rem);
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+}
+.eight-moods-left {
+  text-align: right;
+  padding-inline-end: clamp(0.15rem, 0.8vw, 0.6rem);
+}
+.eight-moods-right {
+  text-align: left;
+  padding-inline-start: clamp(0.15rem, 0.8vw, 0.6rem);
+}
+.eight-moods-bottle {
+  position: relative;
+  z-index: 3;
+  width: clamp(13rem, 32vw, 26rem);
+  margin-inline: clamp(-4.5rem, -6vw, -2.5rem);
+  flex-shrink: 0;
+}
+.eight-moods-bottle img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 1.4rem 2.4rem rgba(23, 6, 23, 0.28));
+  user-select: none;
+}
+.eight-moods-fruit {
+  position: absolute;
+  z-index: 1;
+  width: clamp(3.5rem, 9vw, 7.5rem);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+.eight-moods-fruit--a {
+  top: 8%;
+  left: 52%;
+  width: clamp(2.8rem, 6vw, 4.8rem);
+  z-index: 4;
+}
+.eight-moods-fruit--b {
+  top: 28%;
+  right: -2%;
+  width: clamp(7rem, 18vw, 14rem);
+  filter: blur(1.5px);
+  opacity: 0.92;
+}
+.eight-moods-fruit--c {
+  bottom: 4%;
+  right: 14%;
+  width: clamp(4.5rem, 11vw, 8.5rem);
+  z-index: 4;
+}
+.eight-moods-copy {
+  position: relative;
+  z-index: 5;
+  max-width: min(28rem, 42vw);
+  justify-self: start;
+}
+.eight-moods-line {
+  display: none;
+  margin: 0;
+  font-size: clamp(1.05rem, 3.6vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+.eight-moods-desc {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.4vw, 1.12rem);
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  opacity: 0.94;
+}
+.eight-moods .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .eight-moods {
+    min-height: 34rem;
+  }
+  .eight-moods-slide {
+    padding-top: 5.25rem;
+    padding-bottom: 1.5rem;
+    grid-template-rows: 1fr auto;
+  }
+  .eight-moods-title {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    justify-items: center;
+    gap: 0.35rem;
+    text-align: center;
+  }
+  .eight-moods-left,
+  .eight-moods-right {
+    text-align: center;
+    font-size: clamp(2.1rem, 11vw, 3.4rem);
+  }
+  .eight-moods-bottle {
+    width: clamp(12rem, 58vw, 16rem);
+    margin-inline: 0;
+    order: 0;
+  }
+  .eight-moods-left {
+    order: -1;
+    padding-inline-end: 0;
+  }
+  .eight-moods-right {
+    padding-inline-start: 0;
+  }
+  .eight-moods-index {
+    font-size: clamp(5.5rem, 36vw, 9rem);
+    top: -0.2rem;
+    left: 0.1rem;
+  }
+  .eight-moods-fruit--a {
+    top: 4%;
+    left: 62%;
+  }
+  .eight-moods-fruit--b {
+    display: none;
+  }
+  .eight-moods-fruit--c {
+    bottom: 2%;
+    right: 6%;
+    width: clamp(3.8rem, 22vw, 5.5rem);
+  }
+  .eight-moods-copy {
+    max-width: none;
+    margin-inline: auto;
+  }
+  .eight-moods-line {
+    display: block;
+  }
+  .eight-moods-desc {
+    display: none;
+  }
+}
+
 .section-pad {
   padding: clamp(4rem, 10vw, 10rem) var(--pad);
 }
@@ -2119,6 +2330,9 @@ input {
   }
   .manifesto-fizz {
     display: none;
+  }
+  .eight-moods-fruit {
+    transform: none !important;
   }
   .find-detail.is-visible .find-detail-name,
   .find-detail.is-visible .find-detail-abv,

@@ -14,6 +14,7 @@ export default function SiteHeader() {
         />
       </a>
       <nav aria-label="Primary navigation">
+        <a href="#moods">8% moods</a>
         <a href="#find">Find yours</a>
         <a href="#range">The range</a>
         <a href="#story">Our mood</a>

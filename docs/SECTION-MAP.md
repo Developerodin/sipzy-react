@@ -84,7 +84,7 @@ Fixed chrome: wordmark, primary nav, “Say hello” pill.
 ```
 header.site-header[data-header]
   a.wordmark → img.wordmark-logo--white + img.wordmark-logo--black
-  nav → #find, #range, #story, #ritual
+  nav → #moods, #find, #range, #story, #ritual
   a.header-pill → #contact
 ```
 
@@ -202,6 +202,45 @@ Infinite brand-line marquee sitting over/after hero scrub.
 ### GSAP/Lenis
 
 - Can keep CSS marquee or GSAP infinite `xPercent`; feel must match continuous left scroll
+
+---
+
+## 3b. 8% moods — `#moods` `.eight-moods`
+
+### Purpose
+
+Full-viewport autoplay loop of **7 × 8% flavours** directly under the ticker. Reference-inspired split headline + bottle + floating fruit; Sipzy accents and copy from `fruitFlavours`.
+
+### DOM
+
+```
+section#moods.eight-moods
+  .eight-moods-slide[data-moods-slide="0|1"] ×2 (crossfade pair)
+    .eight-moods-stage
+      .eight-moods-index
+      .eight-moods-title → left | bottle | right
+      .eight-moods-fruit ×3
+    .eight-moods-copy → .eight-moods-line (≤640) + .eight-moods-desc (>640)
+  [data-moods-live] visually hidden
+```
+
+### Layout / copy
+
+- Flat accent background per flavour; `data-tone="white|ink"` for type colour
+- Flavour name split around bottle; faint `01`–`07` index
+- Desktop: long `description` bottom-left; mobile ≤640: short `line` only, stacked title
+- No Order button / snacks card; free scroll (no pin/lock)
+
+### Behavior
+
+- GSAP timeline: **4.5s** per flavour (~0.6s crossfade); fruit drift on transforms
+- IntersectionObserver play/pause when section leaves viewport
+- `prefers-reduced-motion`: first flavour only, no loop/drift
+- Header nav: `8% moods` → `#moods` (first item; still hidden ≤900px)
+
+### Assets
+
+- Bottle PNGs + fruit PNGs from `src/data/fruitFlavours.js` (`/assets/bottles/`, `/assets/fruits/`)
 
 ---
 

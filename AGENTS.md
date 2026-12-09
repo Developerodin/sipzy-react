@@ -56,13 +56,14 @@ Wrapped in `ScrollProvider`:
 
 1. `SkipLink` / `SiteHeader`
 2. `HeroScroll` — scroll-scrubbed bottle film + ticker
-3. `Ritual` — Chill / Pop / Sipzy serve guide
-4. `FindYourSipzy` — 16% bottle orbit
-5. `RangeSection` — 8% / 16% product rail
-6. `DuoCompare` — 8% vs 16% panels
-7. `IntroStory` — brand statement
-8. `ManifestoContact` — sticky horizontal push → contact
-9. `SiteFooter`
+3. `EightMoods` — autoplay 8% flavour loop under the ticker
+4. `Ritual` — Chill / Pop / Sipzy serve guide
+5. `FindYourSipzy` — 16% bottle orbit
+6. `RangeSection` — 8% / 16% product rail
+7. `DuoCompare` — 8% vs 16% panels
+8. `IntroStory` — brand statement
+9. `ManifestoContact` — sticky horizontal push → contact
+10. `SiteFooter`
 
 ## Key directories
 
@@ -72,7 +73,7 @@ Wrapped in `ScrollProvider`:
 | `src/hooks/` | Hero scrub, find orbit, reveal, anchors, reduced motion |
 | `src/context/ScrollContext.jsx` | Lenis + ScrollTrigger bridge |
 | `src/lib/scroll/softSnap.js` | Soft magnetic snap helpers |
-| `src/data/` | `products`, `findBottles` |
+| `src/data/` | `products`, `findBottles`, `fruitFlavours` |
 | `public/assets/` | Media; reference as `/assets/...` in JSX and CSS |
 | `.agents/skills/gsap-*` | Official GSAP skills — read before motion/scroll changes |
 | `docs/SECTION-MAP.md` | Layout, breakpoints, scroll/hover behavior (source of truth) |

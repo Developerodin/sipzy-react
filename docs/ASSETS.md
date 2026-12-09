@@ -165,8 +165,8 @@ Path pattern: `/assets/products-webp/16/{image}`
 | Header | white + black logos |
 | Hero | poster + web/mobile mp4 |
 | Ticker | none (text only) |
+| 8% moods | 7 fruit PNGs + 7 × 8% bottle PNGs (autoplay loop) |
 | Intro | `16/steel cap.png` centered in `.intro-orbit-cap` |
-| From fruit | 7 fruit PNGs + 7 × 8% bottle PNGs (cycled) |
 | Find Sipzy | 5 × 16% bottle PNGs |
 | Range | 7 or 5 webps per toggle |
 | Duo | watermelon 8% PNG + jamun 16% PNG |
