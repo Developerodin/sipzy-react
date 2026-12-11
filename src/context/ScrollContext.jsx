@@ -12,6 +12,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { getPrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { createSoftSnapController } from '../lib/scroll/softSnap'
 import {
+  configureRefreshGates,
+  flushDeferredRefresh,
+  requestRefresh,
+} from '../lib/scroll/requestRefresh'
+import {
   LENIS_LERP,
   LENIS_SMOOTH_WHEEL,
   LENIS_SYNC_TOUCH,
@@ -72,8 +77,14 @@ export function ScrollProvider({ children }) {
       getLenis: () => lenisRef.current,
       isReducedMotion: () => reduceMotion.matches,
       registry: snapRegistryRef.current,
+      onSettleComplete: () => flushDeferredRefresh(),
     })
     softSnapRef.current = softSnap
+
+    configureRefreshGates({
+      getLenis: () => lenisRef.current,
+      isSettling: () => softSnapRef.current?.state === 'SETTLING',
+    })
 
     function wireScrollerProxy() {
       if (proxyWired) return
@@ -126,7 +137,7 @@ export function ScrollProvider({ children }) {
       destroyLenis()
       if (reduceMotion.matches) {
         lenisRef.current = null
-        ScrollTrigger.refresh()
+        requestRefresh()
         return
       }
 
@@ -141,6 +152,9 @@ export function ScrollProvider({ children }) {
       })
       lenisRef.current = sharedLenis
       sharedLenis.on('scroll', ScrollTrigger.update)
+      sharedLenis.on('scroll', () => {
+        if (!sharedLenis?.isScrolling) flushDeferredRefresh()
+      })
 
       sharedTicker = (time) => {
         sharedLenis?.raf(time * 1000)
@@ -150,7 +164,7 @@ export function ScrollProvider({ children }) {
 
       softSnap.bindLenis(sharedLenis)
       assertSingleClock('createLenis')
-      ScrollTrigger.refresh()
+      requestRefresh()
     }
 
     createLenis()
@@ -159,20 +173,29 @@ export function ScrollProvider({ children }) {
     const onChange = () => {
       if (reduceMotion.matches) {
         destroyLenis()
-        ScrollTrigger.refresh()
+        requestRefresh()
       } else if (!lenisRef.current) {
         createLenis()
       } else {
         lenisRef.current.start()
-        ScrollTrigger.refresh()
+        requestRefresh()
       }
     }
     reduceMotion.addEventListener('change', onChange)
-    ScrollTrigger.refresh()
+
+    const onFontsReady = () => requestRefresh()
+    const onWindowLoad = () => requestRefresh()
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(onFontsReady).catch(() => {})
+    }
+    window.addEventListener('load', onWindowLoad, { once: true })
+
+    requestRefresh()
 
     return () => {
       reduceMotion.removeEventListener('change', onChange)
       window.removeEventListener('scroll', trackScrollDirection)
+      window.removeEventListener('load', onWindowLoad)
       softSnap.detach()
       softSnapRef.current = null
       destroyLenis()

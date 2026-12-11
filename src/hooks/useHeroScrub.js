@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useScroll } from '../context/ScrollContext'
 import { HERO_FPS, SNAP_POINTS, STAGE_BREAKS } from '../lib/scroll/heroConfig'
+import { requestRefresh } from '../lib/scroll/requestRefresh'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -326,7 +327,7 @@ export function useHeroScrub(sectionRef) {
           if (!alive || gen !== loadGen) return
           assetsReady = false
           createTrigger()
-          ScrollTrigger.refresh()
+          requestRefresh()
           return
         }
       }
@@ -341,7 +342,7 @@ export function useHeroScrub(sectionRef) {
       assetsReady = true
       hero.setAttribute('data-assets-ready', '')
       createTrigger()
-      ScrollTrigger.refresh()
+      requestRefresh()
       if (mainTrigger) paintFromProgress(mainTrigger.progress)
       else paintFromProgress(lastProgress)
     }
@@ -377,7 +378,12 @@ export function useHeroScrub(sectionRef) {
       } else {
         loadActiveVideo()
       }
-      ScrollTrigger.refresh()
+      requestRefresh()
+    }
+
+    const onVideoMeta = () => {
+      syncDuration()
+      requestRefresh()
     }
 
     const unregisterSnaps = registerSnapPoints('hero', () => {
@@ -398,6 +404,7 @@ export function useHeroScrub(sectionRef) {
     }, hero)
 
     video.addEventListener('seeked', onSeeked)
+    video.addEventListener('loadedmetadata', onVideoMeta)
     mobileQuery.addEventListener('change', onBreakpointChange)
     reduceMotion.addEventListener('change', onReducedChange)
     window.addEventListener('pointerdown', unlockVideo, {
@@ -414,6 +421,7 @@ export function useHeroScrub(sectionRef) {
       unregisterSnaps()
       killMainTrigger()
       video.removeEventListener('seeked', onSeeked)
+      video.removeEventListener('loadedmetadata', onVideoMeta)
       mobileQuery.removeEventListener('change', onBreakpointChange)
       reduceMotion.removeEventListener('change', onReducedChange)
       window.removeEventListener('pointerdown', unlockVideo)

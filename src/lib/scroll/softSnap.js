@@ -234,11 +234,13 @@ function isPointActive(point, scrollY) {
  * @param {() => import('lenis').default | null} options.getLenis
  * @param {() => boolean} options.isReducedMotion
  * @param {Map<string, () => Array<number | SnapPoint>>} options.registry
+ * @param {() => void} [options.onSettleComplete]
  */
 export function createSoftSnapController({
   getLenis,
   isReducedMotion,
   registry,
+  onSettleComplete,
 }) {
   /** @type {SoftSnapState} */
   let state = 'IDLE'
@@ -366,6 +368,7 @@ export function createSoftSnapController({
       onComplete: () => {
         if (id !== settleId) return
         state = 'IDLE'
+        onSettleComplete?.()
       },
     })
   }
