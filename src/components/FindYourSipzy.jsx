@@ -16,6 +16,7 @@ export default function FindYourSipzy() {
     >
       <div className="find-bg" aria-hidden="true" />
       <div className="find-glass" aria-hidden="true" />
+      <div className="find-fizz" data-find-fizz aria-hidden="true" />
       <div className="find-sipzy-inner section-pad">
         <header className="find-head reveal">
           <p className="kicker">Flavour gravity</p>
@@ -54,6 +55,10 @@ export default function FindYourSipzy() {
                 ))}
               </div>
 
+              <p className="find-hint" aria-hidden="true">
+                Tap a bottle
+              </p>
+
               <div className="find-detail" data-find-detail aria-live="polite">
                 <p className="find-detail-name" data-find-detail-name />
                 <p className="find-detail-abv" data-find-detail-abv />
@@ -61,7 +66,10 @@ export default function FindYourSipzy() {
               </div>
             </div>
 
-            <p className="find-story" data-find-story hidden />
+            <div className="find-story" data-find-story hidden>
+              <p className="find-story-name" data-find-story-name />
+              <p className="find-story-line" data-find-story-line />
+            </div>
 
             <div className="find-controls">
               <div className="find-nav" data-find-nav hidden>

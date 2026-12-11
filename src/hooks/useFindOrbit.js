@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { findBottles as bottles } from '../data/findBottles'
+import { clearFizzBurst, spawnFizzBurst } from '../lib/fizzBurst'
 
 /**
  * Port of vanilla Find your Sipzy flavour gravity field (app.js).
@@ -14,7 +15,10 @@ export function useFindOrbit(sectionRef) {
     const orbitRoot = section.querySelector('[data-find-orbit]')
     const play = section.querySelector('[data-find-play]')
     const ripple = section.querySelector('[data-find-ripple]')
+    const fizz = section.querySelector('[data-find-fizz]')
     const story = section.querySelector('[data-find-story]')
+    const storyName = section.querySelector('[data-find-story-name]')
+    const storyLine = section.querySelector('[data-find-story-line]')
     const detail = section.querySelector('[data-find-detail]')
     const detailName = section.querySelector('[data-find-detail-name]')
     const detailAbv = section.querySelector('[data-find-detail-abv]')
@@ -29,7 +33,10 @@ export function useFindOrbit(sectionRef) {
       !orbitRoot ||
       !play ||
       !ripple ||
+      !fizz ||
       !story ||
+      !storyName ||
+      !storyLine ||
       !detail ||
       !detailName ||
       !detailAbv ||
@@ -42,6 +49,8 @@ export function useFindOrbit(sectionRef) {
     ) {
       return undefined
     }
+
+    const fizzState = { clearTimer: 0, alive: true }
 
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
     const narrowQuery = window.matchMedia('(max-width: 747px)')
@@ -122,29 +131,51 @@ export function useFindOrbit(sectionRef) {
         .filter((node) => node.el)
     }
 
+    function pulseNameShadow(el) {
+      el.classList.remove('is-shadow-bounce')
+      void el.offsetWidth
+      el.classList.add('is-shadow-bounce')
+    }
+
     function showDetail(bottle) {
-      detailName.textContent = bottle.name.toUpperCase()
+      const name = bottle.name.toUpperCase()
+      detailName.textContent = name
       detailAbv.textContent = bottle.abv
       detailSize.textContent = bottle.size
       detail.classList.remove('is-visible')
       void detail.offsetWidth
       detail.classList.add('is-visible')
+      pulseNameShadow(detailName)
     }
 
     function hideDetail() {
       detail.classList.remove('is-visible')
+      detailName.classList.remove('is-shadow-bounce')
     }
 
     function showStory(bottle) {
-      story.textContent = bottle.line
+      const name = bottle.name.toUpperCase()
+      storyName.textContent = name
+      storyLine.textContent = bottle.line
       story.hidden = false
       story.setAttribute('aria-hidden', 'false')
+      pulseNameShadow(storyName)
     }
 
     function hideStory() {
-      story.textContent = ''
+      storyName.textContent = ''
+      storyLine.textContent = ''
+      storyName.classList.remove('is-shadow-bounce')
       story.hidden = true
       story.setAttribute('aria-hidden', 'true')
+    }
+
+    function burstFizz(accent) {
+      spawnFizzBurst(fizz, {
+        accent,
+        reduceMotion: isReduced(),
+        state: fizzState,
+      })
     }
 
     function setControls() {
@@ -356,6 +387,7 @@ export function useFindOrbit(sectionRef) {
         showStory(bottle)
         setControls()
         burstRipple(bottle.accent)
+        burstFizz(bottle.accent)
         collisionUntil = performance.now() + 520
 
         if (activeNode && !isReduced()) {
@@ -396,6 +428,7 @@ export function useFindOrbit(sectionRef) {
       })
       hideDetail()
       hideStory()
+      clearFizzBurst(fizz, fizzState)
       setControls()
       nodes.forEach((node) => {
         node.el.classList.remove('is-active', 'is-pushed')
@@ -608,8 +641,10 @@ export function useFindOrbit(sectionRef) {
 
     return () => {
       alive = false
+      fizzState.alive = false
       stopLoop()
       if (enterTimer) window.clearTimeout(enterTimer)
+      clearFizzBurst(fizz, fizzState)
       viewObserver.disconnect()
       field.removeEventListener('touchstart', onTouchStart)
       field.removeEventListener('touchend', onTouchEnd)

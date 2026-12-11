@@ -289,6 +289,7 @@ Interactive 16% bottle orbit (“flavour gravity”).
 
 ```
 .find-bg / .find-glass
+.find-fizz[data-find-fizz]  → accent-tinted manifesto-style burst on bottle open/swap
 .find-sipzy-inner
   .find-head.reveal → kicker + .find-sub + h2
   .find-stage[data-find-stage]
@@ -296,8 +297,11 @@ Interactive 16% bottle orbit (“flavour gravity”).
       .find-field[data-find-field]
         .find-orbit-guide, .find-ripple[data-find-ripple]
         .find-orbit[data-find-orbit] → 5× button.find-orbit-item[data-bottle]
-        .find-detail[data-find-detail]
+        .find-hint (“Tap a bottle”; left ≥748, bottom-center ≤747; hidden when selected)
+        .find-detail[data-find-detail] → name (mobile) + ABV + size
       .find-story[data-find-story]
+        .find-story-name (desktop/tablet ≥748 when open; shadow bounce)
+        .find-story-line
       .find-controls → .find-nav prev/next
   ul.find-fallback[data-find-fallback]
 ```
@@ -318,23 +322,23 @@ Interactive 16% bottle orbit (“flavour gravity”).
 - Header: kicker → “Five moods. One question.” → “Find your Sipzy”
 - Reduced top padding on `.find-sipzy-inner` only (`padding-top` ~half of bottom)
 - Field square-ish; orbit radius from field size (`--orbit`)
-- Selected: bottle scales to ~1.95 desktop / ~1.72 mobile-like; detail under field; story appears
-- **≥748px + `.is-open`:** grid `field | story`, nav under field
-- **≤747px:** stacked field → story → nav; larger touch targets
+- Selected: bottle scales to ~1.95 desktop / ~1.72 mobile-like; ABV/size under field; story appears; fizz burst from section bottom (bottle accent tint)
+- **≥748px + `.is-open`:** grid `field | story`, flavour name above story line (not under bottle), nav under field; hint left of orbit when idle
+- **≤747px:** stacked field → story → nav; name stays under bottle; hint centered under orbit when idle; larger touch targets
 - **≤640px:** slightly tighter field/detail type
 
 ### Behavior modes
 
 | Mode | Condition | Behavior |
 |------|-----------|----------|
-| Physics orbit | fine pointer + width >747 + not reduced | Slow clockwise orbit (~55s/rev) + idle float; pointer gravity; **click** select; ripple; prev/next; swipe; dismiss via re-click / outside / Escape |
+| Physics orbit | fine pointer + width >747 + not reduced | Slow clockwise orbit (~55s/rev) + idle float; pointer gravity; **click** select; ripple + fizz; prev/next; swipe; dismiss via re-click / outside / Escape |
 | Mobile-like | `≤747` OR coarse pointer | Same click select UI without pointer gravity; same slow clockwise orbit |
 | Fallback list | reduced motion (and setupFallback) | Show `ul.find-fallback`; hide complex field as coded |
-| Reduced | `prefers-reduced-motion` | Snap static layout (no orbit spin); no ripple animation; simplify detail transitions |
+| Reduced | `prefers-reduced-motion` | Snap static layout (no orbit spin); no ripple/fizz/name-shadow; simplify detail transitions |
 
 ### JS entry
 
-- `useFindOrbit`: `measure`, `updateIdlePhysics`, `selectBottle`, `tick`, etc. Click-only open (no hover open / leave-to-close).
+- `useFindOrbit`: `measure`, `updateIdlePhysics`, `selectBottle`, `tick`, etc. Click-only open (no hover open / leave-to-close). Fizz via shared `spawnFizzBurst` (`src/lib/fizzBurst.js`).
 
 ### GSAP/Lenis
 

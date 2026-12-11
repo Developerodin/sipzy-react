@@ -248,7 +248,11 @@ export default function Ritual() {
           <article className="ritual-card">
             <span>01</span>
             <div className="ritual-icon" aria-hidden="true">
-              ❄
+              <img
+                src="/assets/chill-it.webp"
+                alt=""
+                decoding="async"
+              />
             </div>
             <h3>Chill it</h3>
             <p>Give the bottle a proper fridge moment. Colder is the mood.</p>
@@ -256,7 +260,11 @@ export default function Ritual() {
           <article className="ritual-card">
             <span>02</span>
             <div className="ritual-icon" aria-hidden="true">
-              ✦
+              <img
+                src="/assets/pop-it.webp"
+                alt=""
+                decoding="async"
+              />
             </div>
             <h3>Pop it</h3>
             <p>
@@ -266,7 +274,11 @@ export default function Ritual() {
           <article className="ritual-card">
             <span>03</span>
             <div className="ritual-icon" aria-hidden="true">
-              ◡
+              <img
+                src="/assets/sipzy-it.jpg"
+                alt=""
+                decoding="async"
+              />
             </div>
             <h3>Sipzy it</h3>
             <p>
