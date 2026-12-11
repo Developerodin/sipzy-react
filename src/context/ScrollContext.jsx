@@ -11,10 +11,31 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { getPrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { createSoftSnapController } from '../lib/scroll/softSnap'
+import {
+  LENIS_LERP,
+  LENIS_SMOOTH_WHEEL,
+  LENIS_SYNC_TOUCH,
+} from '../lib/scroll/heroConfig'
 
 gsap.registerPlugin(ScrollTrigger)
 
 const ScrollContext = createContext(null)
+
+/** Module singletons — StrictMode remount must never leave two Lenis/tickers live. */
+let sharedLenis = null
+let sharedTicker = null
+let scrollTriggerConfigured = false
+
+function assertSingleClock(phase) {
+  if (!import.meta.env.DEV) return
+  const lenisCount = sharedLenis ? 1 : 0
+  const tickerCount = sharedTicker ? 1 : 0
+  if (lenisCount > 1 || tickerCount > 1) {
+    console.error(
+      `[ScrollContext] clock invariant broken (${phase}): lenis=${lenisCount} ticker=${tickerCount}`,
+    )
+  }
+}
 
 export function ScrollProvider({ children }) {
   const lenisRef = useRef(null)
@@ -28,9 +49,12 @@ export function ScrollProvider({ children }) {
   const sectionSnapTargetsRef = useRef(new Map())
 
   useEffect(() => {
+    if (!scrollTriggerConfigured) {
+      ScrollTrigger.config({ ignoreMobileResize: true })
+      scrollTriggerConfigured = true
+    }
+
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let lenis = null
-    let ticker = null
     let softSnap = null
     let proxyWired = false
 
@@ -79,19 +103,26 @@ export function ScrollProvider({ children }) {
     }
 
     function destroyLenis() {
-      if (ticker) {
-        gsap.ticker.remove(ticker)
-        ticker = null
+      if (sharedTicker) {
+        gsap.ticker.remove(sharedTicker)
+        sharedTicker = null
       }
-      if (lenis) {
-        lenis.destroy()
-        lenis = null
-        lenisRef.current = null
+      if (sharedLenis) {
+        sharedLenis.destroy()
+        sharedLenis = null
       }
+      lenisRef.current = null
       softSnap?.bindLenis(null)
+      assertSingleClock('destroyLenis')
     }
 
     function createLenis() {
+      if (import.meta.env.DEV && (sharedLenis || sharedTicker)) {
+        console.assert(
+          false,
+          '[ScrollContext] createLenis called while a Lenis/ticker is still live — destroying first',
+        )
+      }
       destroyLenis()
       if (reduceMotion.matches) {
         lenisRef.current = null
@@ -101,20 +132,24 @@ export function ScrollProvider({ children }) {
 
       wireScrollerProxy()
 
-      lenis = new Lenis({
+      sharedLenis = new Lenis({
         autoRaf: false,
-        smoothWheel: true,
+        lerp: LENIS_LERP,
+        smoothWheel: LENIS_SMOOTH_WHEEL,
+        syncTouch: LENIS_SYNC_TOUCH,
+        virtualScroll: (data) => softSnap.handleVirtualScroll(data),
       })
-      lenisRef.current = lenis
-      lenis.on('scroll', ScrollTrigger.update)
+      lenisRef.current = sharedLenis
+      sharedLenis.on('scroll', ScrollTrigger.update)
 
-      ticker = (time) => {
-        lenis.raf(time * 1000)
+      sharedTicker = (time) => {
+        sharedLenis?.raf(time * 1000)
       }
-      gsap.ticker.add(ticker)
+      gsap.ticker.add(sharedTicker)
       gsap.ticker.lagSmoothing(0)
 
-      softSnap.bindLenis(lenis)
+      softSnap.bindLenis(sharedLenis)
+      assertSingleClock('createLenis')
       ScrollTrigger.refresh()
     }
 
@@ -222,10 +257,8 @@ export function ScrollProvider({ children }) {
             })
           }
           return
-
         }
       }
-
     }
 
     if (lenis && !reduced && behavior !== 'auto') {

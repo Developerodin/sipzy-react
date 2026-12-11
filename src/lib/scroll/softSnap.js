@@ -365,11 +365,22 @@ export function createSoftSnapController({
     window.removeEventListener('touchend', onPointerUp)
   }
 
+  /**
+   * Lenis constructor `virtualScroll` hook. Phase 4 replaces this with the
+   * intent-based drive/decay classifier. Until then, always allow Lenis.
+   * @param {{ deltaX: number, deltaY: number, event: WheelEvent | TouchEvent }} _data
+   * @returns {boolean}
+   */
+  function handleVirtualScroll(_data) {
+    return true
+  }
+
   return {
     attach,
     detach,
     bindLenis,
     interruptSettle,
+    handleVirtualScroll,
     refresh: () => trySettle({ force: true, fromStop: true }),
     get lastScrollY() {
       return lastScrollY
