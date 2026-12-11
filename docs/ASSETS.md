@@ -20,8 +20,8 @@ Vanilla source of truth: repo-root `assets/` (copied into this project). Specs a
 
 | File | Size use | Placement |
 |------|----------|-----------|
-| `/assets/sipzy-logo-white.svg` | Header default; footer wordmark | `.wordmark-logo--white`, `.footer-wordmark img` |
-| `/assets/sipzy-logo-black.svg` | Available (unused while header stays white-on-dark/black) | `.wordmark-logo--black` |
+| `/assets/sipzy-logo-white.svg` | Header default | `.wordmark-logo--white` |
+| `/assets/sipzy-logo-black.svg` | Header (hidden until theme flip); footer wordmark | `.wordmark-logo--black`, `.footer-wordmark img` |
 
 ### Legacy duplicates (not referenced in HTML/JS)
 
@@ -144,7 +144,7 @@ Path pattern: `/assets/products-webp/16/{image}`
 | File | Note |
 |------|------|
 | `16/sipzy-jamun-cask-16pct-330ml tilted.png` | Unused by current JS |
-| `16/steel cap.png` | Desktop ritual-grid wheel reveal (`Ritual.jsx`); IntroStory orbit center (`IntroStory.jsx`) |
+| `16/steel cap.png` | Desktop ritual-grid wheel reveal (`Ritual.jsx`); IntroStory orbit center (`IntroStory.jsx`); footer wave decoration (`SiteFooter.jsx`) |
 
 **Placement:** Only inside dynamically rendered `.product-card > img` in `[data-product-rail]`. Alt: `Sipzy {name} {8|16}% bottle`. `loading="lazy"`.
 
@@ -172,7 +172,7 @@ Path pattern: `/assets/products-webp/16/{image}`
 | Duo | watermelon 8% PNG + jamun 16% PNG |
 | Ritual | Desktop: `16/steel cap.png` wheel reveal; unicode icons in cards |
 | Manifesto / Contact | none |
-| Footer | white logo |
+| Footer | black logo; inline wave SVG (`#ffb0d6`); `16/steel cap.png` on wave |
 
 ---
 

@@ -233,9 +233,13 @@ section#moods.eight-moods
 
 ### Behavior
 
-- GSAP timeline: **4.5s** per flavour (~0.6s crossfade); fruit drift on transforms
+- Section owns the accent `backgroundColor` (slides are transparent) so travel stays visible
+- GSAP timeline: **4.5s** hold per flavour; ~0.75s diagonal travel (out → bottom-left, in ← top-right); first flavour falls from top
+- After land: fruit + bottle `img` subtle float; title/copy sit still; index stays put and crossfades opacity only
+- Desktop: larger bottle (~25%) tilted 10°; clean fruits 2×; blurry right fruit 2.2×; long names (`watermelon`, `cranberry`) offset left up / right down
+- Mobile ≤640: same motion; bottle size unchanged, 5° tilt; fruits 1.5× (blurry slot hidden)
 - IntersectionObserver play/pause when section leaves viewport
-- `prefers-reduced-motion`: first flavour only, no loop/drift
+- `prefers-reduced-motion`: first flavour only, no loop/travel/float
 - Header nav: `8% moods` → `#moods` (first item; still hidden ≤900px)
 
 ### Assets
@@ -477,14 +481,17 @@ Sticky horizontal push: orange manifesto slides away; cream contact slides in.
 
 ### Purpose
 
-Closing wordmark, tagline, anchors, legal.
+Closing cream band: black wordmark, social placeholders, tagline, copyright, pink wave + steel cap. No language toggle.
 
 ### Layout
 
-- Multi-column desktop → single column ≤640px
-- White logo `sipzy-logo-white.svg`
-- Links: Find / Range / Story / Serve
-- Legal drinking-age disclaimer
+- Desktop (≥641): horizontal row — logo | socials | tagline | copyright with vertical dividers
+- Mobile (≤640): centered stack — logo → tagline → socials → rule → copyright
+- Black logo `sipzy-logo-black.svg` (no tint) linking to `#top`
+- Socials: Instagram / YouTube / TikTok / X circular outline buttons → `#` (wire later); hover turns glyph `--purple`
+- Tagline: Fraunces italic “Good mood.” (`--ink`) + “Sipzy mood.” (`#ffb0d6`)
+- Copyright: “© 2026 Sipzy. All rights reserved.” (DM Sans)
+- Bottom art: inline wave SVG (`#ffb0d6`) + `/assets/products-webp/16/steel cap.png` on the right
 
 ---
 

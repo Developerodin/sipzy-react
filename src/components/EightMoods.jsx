@@ -7,16 +7,18 @@ import {
 import { useEightMoods } from '../hooks/useEightMoods'
 
 const FRUIT_SLOTS = ['a', 'b', 'c']
+const LONG_NAME_IDS = new Set(['watermelon', 'cranberry'])
 
 function MoodSlide({ flavour, index, slideIndex }) {
   const { left, right } = splitFlavourName(flavour.name)
+  const nameFit = LONG_NAME_IDS.has(flavour.id) ? 'long' : 'normal'
 
   return (
     <div
       className="eight-moods-slide"
       data-moods-slide={slideIndex}
       data-tone={flavour.tone}
-      style={{ backgroundColor: flavour.accent }}
+      data-name-fit={nameFit}
       aria-hidden={slideIndex === 1 ? true : undefined}
     >
       <div className="eight-moods-stage">
@@ -85,6 +87,7 @@ export default function EightMoods() {
       className="eight-moods"
       ref={sectionRef}
       aria-label="Sipzy 8% flavour moods"
+      style={{ backgroundColor: first.accent }}
     >
       <MoodSlide flavour={first} index={0} slideIndex={0} />
       <MoodSlide flavour={second} index={1} slideIndex={1} />
