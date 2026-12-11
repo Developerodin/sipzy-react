@@ -2,8 +2,7 @@ import { useEffect } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useScroll } from '../context/ScrollContext'
-import { preloadVideo } from '../lib/preloadAssets'
-import { SNAP_POINTS, STAGE_BREAKS } from '../lib/scroll/heroConfig'
+import { HERO_FPS, SNAP_POINTS, STAGE_BREAKS } from '../lib/scroll/heroConfig'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -27,8 +26,23 @@ function stageFromProgress(progress) {
 }
 
 /**
- * Hero video scrub via GSAP ScrollTrigger + Lenis soft-snap stage points.
- * Blocks scrub seeks until the active video source is ready (Phase 3).
+ * @param {number} progress
+ * @param {number} duration
+ * @returns {{ frame: number, time: number, frameCount: number }}
+ */
+function frameFromProgress(progress, duration) {
+  const frameCount = Math.max(1, Math.round(duration * HERO_FPS))
+  const frame = gsap.utils.clamp(
+    0,
+    frameCount - 1,
+    Math.round(progress * (frameCount - 1)),
+  )
+  const time = (frame + 0.5) / HERO_FPS
+  return { frame, time, frameCount }
+}
+
+/**
+ * Hero video scrub via GSAP ScrollTrigger + quantized latest-wins seeks.
  */
 export function useHeroScrub(sectionRef) {
   const { registerSnapPoints } = useScroll()
@@ -49,20 +63,30 @@ export function useHeroScrub(sectionRef) {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     let duration = 12
-    let targetTime = 0
+    let desiredFrame = 0
+    let shownFrame = -1
     let activeStage = -1
     let lastProgressWritten = -1
+    let lastProgress = 0
     let alive = true
     let assetsReady = false
     let loadGen = 0
-    /** Cached main ScrollTrigger start (px). */
     let scrubStart = 0
-    /** Cached main ScrollTrigger end (px). */
     let scrubEnd = 0
+    /** @type {string | null} */
+    let objectUrl = null
     /** @type {import('gsap/ScrollTrigger').ScrollTrigger | null} */
     let mainTrigger = null
     /** @type {import('gsap/ScrollTrigger').ScrollTrigger | null} */
     let headerTrigger = null
+
+    video.muted = true
+    video.playsInline = true
+    video.preload = 'auto'
+    video.disablePictureInPicture = true
+    if ('disableRemotePlayback' in video) {
+      video.disableRemotePlayback = true
+    }
 
     function activeSource() {
       return mobileQuery.matches ? VIDEO_SOURCES.mobile : VIDEO_SOURCES.desktop
@@ -89,6 +113,33 @@ export function useHeroScrub(sectionRef) {
       }
     }
 
+    function revokeObjectUrl() {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl)
+        objectUrl = null
+      }
+    }
+
+    function requestSeek() {
+      if (!alive || reduceMotion.matches || !assetsReady) return
+      if (video.readyState < 2 || video.seeking) return
+      if (desiredFrame === shownFrame) return
+      shownFrame = desiredFrame
+      const time = (desiredFrame + 0.5) / HERO_FPS
+      video.currentTime = Math.min(time, Math.max(0, duration - 0.001))
+    }
+
+    function setDesiredFromProgress(progress) {
+      syncDuration()
+      if (!assetsReady || reduceMotion.matches) {
+        desiredFrame = 0
+        return
+      }
+      const { frame } = frameFromProgress(progress, duration)
+      desiredFrame = frame
+      requestSeek()
+    }
+
     function setHeaderPastHero(past) {
       header.classList.toggle('is-solid', past)
       header.classList.toggle('is-scrolled', past)
@@ -111,15 +162,9 @@ export function useHeroScrub(sectionRef) {
 
     function paintFromProgress(progress) {
       if (!alive) return
-      syncDuration()
-      if (assetsReady && !reduceMotion.matches) {
-        targetTime = progress * duration
-      } else {
-        targetTime = 0
-      }
+      lastProgress = progress
       applyPageChrome(progress)
-      // Video seek pipeline lands in Phase 3; keep targetTime for that handoff.
-      void targetTime
+      setDesiredFromProgress(progress)
     }
 
     function killHeaderTrigger() {
@@ -186,11 +231,69 @@ export function useHeroScrub(sectionRef) {
       createHeaderTrigger()
     }
 
+    function waitForVideoReady() {
+      return new Promise((resolve, reject) => {
+        const timeoutMs = 20000
+        let settled = false
+        const timer = window.setTimeout(() => {
+          cleanup()
+          if (!settled) {
+            settled = true
+            reject(new Error('Video preload timed out'))
+          }
+        }, timeoutMs)
+
+        function ready() {
+          const durationOk =
+            Number.isFinite(video.duration) && video.duration > 0
+          if (video.readyState >= 2 && durationOk) {
+            cleanup()
+            if (!settled) {
+              settled = true
+              resolve(video)
+            }
+            return true
+          }
+          return false
+        }
+
+        function onProgress() {
+          ready()
+        }
+
+        function onError() {
+          cleanup()
+          if (!settled) {
+            settled = true
+            reject(new Error('Video failed to load'))
+          }
+        }
+
+        function cleanup() {
+          window.clearTimeout(timer)
+          video.removeEventListener('loadedmetadata', onProgress)
+          video.removeEventListener('loadeddata', onProgress)
+          video.removeEventListener('canplay', onProgress)
+          video.removeEventListener('canplaythrough', onProgress)
+          video.removeEventListener('error', onError)
+        }
+
+        video.addEventListener('loadedmetadata', onProgress)
+        video.addEventListener('loadeddata', onProgress)
+        video.addEventListener('canplay', onProgress)
+        video.addEventListener('canplaythrough', onProgress)
+        video.addEventListener('error', onError)
+        if (ready()) return
+      })
+    }
+
     async function loadActiveVideo() {
       const gen = ++loadGen
       assetsReady = false
       hero.removeAttribute('data-assets-ready')
       video.pause()
+      shownFrame = -1
+      desiredFrame = 0
 
       if (reduceMotion.matches) {
         assetsReady = true
@@ -200,27 +303,65 @@ export function useHeroScrub(sectionRef) {
       }
 
       const src = activeSource()
+      revokeObjectUrl()
+
       try {
-        await preloadVideo(video, { src })
+        const response = await fetch(src)
+        if (!response.ok) throw new Error(`fetch ${response.status}`)
+        const blob = await response.blob()
         if (!alive || gen !== loadGen) return
-        syncDuration()
-        video.pause()
-        if (video.readyState >= 2) video.currentTime = 0
-        assetsReady = true
-        hero.setAttribute('data-assets-ready', '')
-        createTrigger()
-        ScrollTrigger.refresh()
-        if (mainTrigger) paintFromProgress(mainTrigger.progress)
+        objectUrl = URL.createObjectURL(blob)
+        video.src = objectUrl
+        video.load()
+        await waitForVideoReady()
       } catch {
+        // Silently keep / fall back to normal src (source elements or direct).
         if (!alive || gen !== loadGen) return
-        assetsReady = false
-        createTrigger()
-        ScrollTrigger.refresh()
+        revokeObjectUrl()
+        video.src = src
+        video.load()
+        try {
+          await waitForVideoReady()
+        } catch {
+          if (!alive || gen !== loadGen) return
+          assetsReady = false
+          createTrigger()
+          ScrollTrigger.refresh()
+          return
+        }
       }
+
+      if (!alive || gen !== loadGen) return
+      syncDuration()
+      video.pause()
+      // Seek frame 0 exactly once at setup.
+      shownFrame = -1
+      desiredFrame = 0
+      requestSeek()
+      assetsReady = true
+      hero.setAttribute('data-assets-ready', '')
+      createTrigger()
+      ScrollTrigger.refresh()
+      if (mainTrigger) paintFromProgress(mainTrigger.progress)
+      else paintFromProgress(lastProgress)
+    }
+
+    const onSeeked = () => {
+      requestSeek()
     }
 
     const unlockVideo = () => {
-      video.play().then(() => video.pause()).catch(() => {})
+      video
+        .play()
+        .then(() => {
+          video.pause()
+          shownFrame = -1
+          requestSeek()
+        })
+        .catch(() => {
+          shownFrame = -1
+          requestSeek()
+        })
     }
 
     const onBreakpointChange = () => {
@@ -256,6 +397,7 @@ export function useHeroScrub(sectionRef) {
       loadActiveVideo()
     }, hero)
 
+    video.addEventListener('seeked', onSeeked)
     mobileQuery.addEventListener('change', onBreakpointChange)
     reduceMotion.addEventListener('change', onReducedChange)
     window.addEventListener('pointerdown', unlockVideo, {
@@ -271,10 +413,12 @@ export function useHeroScrub(sectionRef) {
       alive = false
       unregisterSnaps()
       killMainTrigger()
+      video.removeEventListener('seeked', onSeeked)
       mobileQuery.removeEventListener('change', onBreakpointChange)
       reduceMotion.removeEventListener('change', onReducedChange)
       window.removeEventListener('pointerdown', unlockVideo)
       window.removeEventListener('touchstart', unlockVideo)
+      revokeObjectUrl()
       hero.removeAttribute('data-assets-ready')
       ctx.revert()
       void scrubStart

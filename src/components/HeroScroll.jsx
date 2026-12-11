@@ -20,6 +20,8 @@ export default function HeroScroll() {
           muted
           playsInline
           preload="auto"
+          disablePictureInPicture
+          disableRemotePlayback
           poster="/assets/hero-poster.png"
           aria-label="A Sipzy Jamun Shot bottle floating through a purple world and joining the full flavour range"
         >
