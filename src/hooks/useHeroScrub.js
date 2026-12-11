@@ -3,7 +3,9 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useScroll } from '../context/ScrollContext'
 import { HERO_FPS, SNAP_POINTS, STAGE_BREAKS } from '../lib/scroll/heroConfig'
+import { heroDebugFlags, mountHeroDebugHud } from '../lib/scroll/heroDebug'
 import { requestRefresh } from '../lib/scroll/requestRefresh'
+import { getSoftSnapDebugState } from '../lib/scroll/softSnap'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -46,7 +48,7 @@ function frameFromProgress(progress, duration) {
  * Hero video scrub via GSAP ScrollTrigger + quantized latest-wins seeks.
  */
 export function useHeroScrub(sectionRef) {
-  const { registerSnapPoints } = useScroll()
+  const { registerSnapPoints, lenisRef } = useScroll()
 
   useEffect(() => {
     const hero = sectionRef.current
@@ -123,6 +125,7 @@ export function useHeroScrub(sectionRef) {
 
     function requestSeek() {
       if (!alive || reduceMotion.matches || !assetsReady) return
+      if (heroDebugFlags.novideo) return
       if (video.readyState < 2 || video.seeking) return
       if (desiredFrame === shownFrame) return
       shownFrame = desiredFrame
@@ -132,7 +135,7 @@ export function useHeroScrub(sectionRef) {
 
     function setDesiredFromProgress(progress) {
       syncDuration()
-      if (!assetsReady || reduceMotion.matches) {
+      if (!assetsReady || reduceMotion.matches || heroDebugFlags.novideo) {
         desiredFrame = 0
         return
       }
@@ -296,10 +299,11 @@ export function useHeroScrub(sectionRef) {
       shownFrame = -1
       desiredFrame = 0
 
-      if (reduceMotion.matches) {
+      if (reduceMotion.matches || heroDebugFlags.novideo) {
         assetsReady = true
         hero.setAttribute('data-assets-ready', '')
         paintFromProgress(0)
+        if (!reduceMotion.matches) createTrigger()
         return
       }
 
@@ -397,6 +401,15 @@ export function useHeroScrub(sectionRef) {
       }))
     })
 
+    const disposeHud = mountHeroDebugHud({
+      getProgress: () => lastProgress,
+      getDesiredFrame: () => desiredFrame,
+      getShownFrame: () => shownFrame,
+      getVideo: () => video,
+      getSnapState: () => getSoftSnapDebugState(),
+      getLenis: () => lenisRef.current,
+    })
+
     const ctx = gsap.context(() => {
       stages.forEach((el) => el.classList.remove('is-active'))
       paintFromProgress(0)
@@ -428,8 +441,9 @@ export function useHeroScrub(sectionRef) {
       window.removeEventListener('touchstart', unlockVideo)
       revokeObjectUrl()
       hero.removeAttribute('data-assets-ready')
+      disposeHud()
       ctx.revert()
       void scrubStart
     }
-  }, [sectionRef, registerSnapPoints])
+  }, [sectionRef, registerSnapPoints, lenisRef])
 }

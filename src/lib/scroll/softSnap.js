@@ -29,10 +29,19 @@ import {
   TOUCH_SCROLLEND_FALLBACK_MS,
   USER_INPUT_MAX_AGE_MS,
 } from './heroConfig'
+import { heroDebugFlags } from './heroDebug'
 
 /** @typedef {'IDLE' | 'DRIVING' | 'SETTLING'} SoftSnapState */
 /** @typedef {'drive' | 'decay'} InputPhase */
 /** @typedef {{ y: number, activeMin?: number, activeMax?: number }} SnapPoint */
+
+/** @type {SoftSnapState} */
+let debugSnapState = 'IDLE'
+
+/** Dev HUD helper — current soft-snap state machine value. */
+export function getSoftSnapDebugState() {
+  return debugSnapState
+}
 
 /**
  * Pure input-phase tracker. Feed wheel/touch deltaY + timestamps from Lenis
@@ -244,6 +253,13 @@ export function createSoftSnapController({
 }) {
   /** @type {SoftSnapState} */
   let state = 'IDLE'
+  debugSnapState = state
+
+  function setState(next) {
+    state = next
+    debugSnapState = next
+  }
+
   let settleId = 0
   let lastScrollY = 0
   let lastScrollAt = 0
@@ -314,7 +330,7 @@ export function createSoftSnapController({
    */
   function interruptSettle() {
     settleId += 1
-    if (state === 'SETTLING') state = 'IDLE'
+    if (state === 'SETTLING') setState('IDLE')
   }
 
   function markProgrammatic() {
@@ -332,6 +348,7 @@ export function createSoftSnapController({
 
   function commit() {
     if (destroyed) return
+    if (heroDebugFlags.nosnap) return
     if (isReducedMotion()) return
     if (!recentUserInput()) return
 
@@ -360,14 +377,14 @@ export function createSoftSnapController({
     if (Math.abs(target - currentY) < 1) return
 
     const id = ++settleId
-    state = 'SETTLING'
+    setState('SETTLING')
 
     lenis.scrollTo(target, {
       lerp: SNAP_LERP,
       userData: { softSnap: true },
       onComplete: () => {
         if (id !== settleId) return
-        state = 'IDLE'
+        setState('IDLE')
         onSettleComplete?.()
       },
     })
@@ -399,12 +416,12 @@ export function createSoftSnapController({
       }
       // drive cancels settle — Lenis takes over immediately
       interruptSettle()
-      state = 'DRIVING'
+      setState('DRIVING')
       armReleaseTimer()
       return true
     }
 
-    state = 'DRIVING'
+    setState('DRIVING')
     armReleaseTimer()
 
     if (phase === 'decay') {

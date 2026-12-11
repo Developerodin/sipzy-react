@@ -147,10 +147,11 @@ section#top.hero-scroll
 ### Layout
 
 - Sticky viewport film; tall spacer drives scrub distance
-- Progress = `(scrollY - hero.offsetTop) / (stickyH + spacerH - innerHeight)`
-- Video paused; `currentTime = progress * duration` (buffered-aware direct seek)
-- Stages (3): progress `<0.5` → 0; `<1` → 1; else 2 (class `.is-active`)
-- Progress bar: `scaleX(progress)` on `[data-progress]`
+- Progress from ScrollTrigger scrub (`self.progress`); end = sticky + spacer − `innerHeight`
+- Video paused; quantized frame seeks locked to the same progress as copy stages
+- Stages (3) at equal thirds — progress breaks `0 / ⅓ / ⅔` → stage index (class `.is-active`)
+- Progress bar: `scaleX(progress)` on `[data-progress]` (transform only; write when Δ > 0.0005)
+- Stage CSS transitions (design knobs): opacity `420ms ease`, transform `620ms` cubic-bezier(0.22, 0.75, 0.22, 1)
 - Mobile source swap: `matchMedia("(max-width: 640px)")`
 
 ### ≤640px
@@ -163,6 +164,7 @@ section#top.hero-scroll
 ### Reduced motion
 
 - Hide video; sticky uses poster as CSS background (`assets/hero-poster.png`)
+- Soft-snap and Lenis disabled
 
 ### Assets
 
@@ -170,16 +172,33 @@ section#top.hero-scroll
 - `/assets/video/sipzy-scroll-hero-mobile.mp4`
 - `/assets/hero-poster.png`
 
-### JS entry
+### JS entry (React)
 
-- Top of `app.js`: `paintHeroFrame`, `scrubVideo`, `updatePageState`, `applyVideoSource`, unlock on first pointer/touch
+- [`src/hooks/useHeroScrub.js`](../src/hooks/useHeroScrub.js) + [`src/lib/scroll/heroConfig.js`](../src/lib/scroll/heroConfig.js)
+- Unlock on first pointer/touch: `play().then(pause)` then reset shown frame and re-seek
+
+### Video pipeline
+
+- Assumed `HERO_FPS = 24`; `frame = clamp(round(progress * (frameCount - 1)))`; seek time = `(frame + 0.5) / HERO_FPS`
+- Latest-wins seek chain: `requestSeek()` from ScrollTrigger `onUpdate`; `seeked` retries for the newest desired frame (no rAF loop, no buffered-end cap)
+- After load gate, fetch active variant as Blob → `URL.createObjectURL` (fallback to normal `src` on failure)
+- Header `.is-solid` / `.is-scrolled` from a second ScrollTrigger starting at scrub end (not a window scroll listener)
+
+### Soft-snap (intent-based)
+
+- Registry notches at progress `0 / ⅓ / ⅔` (same as `STAGE_BREAKS` / `SNAP_POINTS`); inactive once past scrub end
+- State machine: `IDLE → DRIVING → SETTLING → IDLE`
+- Input phase tracker on Lenis `virtualScroll`: `drive` vs `decay` (momentum / release gap `RELEASE_GAP_MS`); commit while still moving via `lenis.scrollTo(target, { lerp: SNAP_LERP })` — no stop-then-go, no ScrollTrigger `snap`
+- While SETTLING, decay events `preventDefault` + `return false` (Lenis 1.3.26 skips its own preventDefault on `false`); drive cancels settle
+- `pickSnap`: `COMMIT_FRACTION` within a segment; `PASS_FRACTION` fly-through → nearest; tail (last point → scrub end) free-scroll after `TAIL_FREE_FRACTION`; point 0 uses the same rules (no epsilon)
+- Programmatic `scrollTo` / contact cover tagged `userData.programmatic` — never snapped
+- Touch (coarse): `scrollend` (or quiet fallback) then lerp glide — perfect no-pause touch glide needs CSS scroll-snap (out of scope)
 
 ### GSAP/Lenis
 
-- ScrollTrigger scrub on sticky+spacer range drives `video.currentTime` + stage classes
-- Soft magnetic Lenis snap to stage progress `0 / 0.5 / 1` (prefer ahead only; capture viewport-capped). Snap points are inactive once past scrub end so Ritual cannot yank back to the last frame
-- Video scrub gated until active source `readyState >= 2`
-- Dual video sources via `matchMedia("(max-width: 640px)")`
+- Lenis driven by `gsap.ticker` (`autoRaf: false`, `lerp: 0.1`, `smoothWheel`, `syncTouch: false`); `ScrollTrigger.config({ ignoreMobileResize: true })`
+- Debounced `requestRefresh()` (150ms) from video metadata, `document.fonts.ready`, `window` load — deferred while SETTLING / Lenis scrolling
+- Dev flags: `?nosnap`, `?novideo`, `?heroDebug=1` ([`src/lib/scroll/heroDebug.js`](../src/lib/scroll/heroDebug.js))
 
 ---
 
