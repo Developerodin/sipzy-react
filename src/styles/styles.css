@@ -20,6 +20,7 @@ html {
   scroll-behavior: auto;
   overflow-x: clip;
   max-width: 100%;
+  overflow-anchor: none;
 }
 body {
   margin: 0;
@@ -151,6 +152,7 @@ input {
   width: 100%;
   max-width: 100%;
   background: #290429;
+  overflow-anchor: none;
 }
 .hero-sticky {
   position: sticky;
@@ -215,7 +217,8 @@ input {
   height: 100%;
   background: white;
   transform: scaleX(0);
-  transform-origin: left;
+  transform-origin: 0 50%;
+  will-change: transform;
 }
 .hero-copy {
   position: relative;
@@ -246,7 +249,9 @@ input {
   width: min(52rem, calc(100% - (var(--pad) * 2)));
   max-width: 100%;
   opacity: 0;
-  transform: translateY(calc(-50% + 30px));
+  transform: translate3d(0, calc(-50% + 30px), 0);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
   pointer-events: none;
   transition:
     opacity 420ms ease,
@@ -254,7 +259,7 @@ input {
 }
 .hero-stage.is-active {
   opacity: 1;
-  transform: translateY(-50%);
+  transform: translate3d(0, -50%, 0);
   pointer-events: auto;
 }
 .hero-stage h1,
@@ -2430,10 +2435,10 @@ input {
   .hero-stage {
     top: auto;
     bottom: 6.5rem;
-    transform: translateY(20px);
+    transform: translate3d(0, 20px, 0);
   }
   .hero-stage.is-active {
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
   .hero-stage h1,
   .hero-stage h2 {
