@@ -1,35 +1,204 @@
 /**
- * Soft magnetic snap: when scroll coasts or stops between safe poses, continue
- * at the leftover pace into the next snap ahead — and recover broken mid-frames
- * only when already within a small epsilon of a snap.
+ * Soft magnetic snap — intent-based retarget while Lenis is still gliding.
  *
- * Coast handoff: take over while Lenis is still decelerating (no wait for idle).
+ * State machine: IDLE → DRIVING → SETTLING → IDLE
+ * Commit runs on decay / release-gap while the page is still moving; settle uses
+ * scrollTo({ lerp }) so the glide continues from current velocity.
  *
  * Point format (registry entries):
  *   number | { y, activeMin?, activeMax? }
  * Bare numbers are always active. Object points are ignored when scrollY is
  * outside [activeMin, activeMax].
+ *
+ * Tail segment (last point → scrub end / activeMax): free scroll once projected
+ * passes lastPoint + TAIL_FREE_FRACTION × segment; otherwise settle on lastPoint.
  */
 
-const COMMIT_VELOCITY = 2.8
-const CANCEL_VELOCITY = 3.2
-/** Fraction of neighbor gap used for capture (then capped by viewport). */
-const CAPTURE_FRACTION = 0.65
-/** Hard cap so section-sized gaps (e.g. Ritual) cannot magnetize mid-section. */
-const CAPTURE_MAX_VH = 0.45
-/** Idle nearest recovery only when already this close to a snap (broken frame). */
-const BROKEN_FRAME_EPS_PX = 64
-const MIN_DURATION = 0.35
-const MAX_DURATION = 0.9
-const MIN_PX_PER_SEC = 300
-/** Idle safety net only — main path is decelerating coast handoff. */
-const STOP_ARM_MS = 48
-/** After wheel/touch input, briefly ignore coast settle so Lenis can start. */
-const INPUT_COOLDOWN_MS = 80
+import {
+  COMMIT_FRACTION,
+  DECAY_STREAK,
+  DECAY_VS_MAX,
+  DECAY_WINDOW,
+  DRIVE_GROWTH,
+  GESTURE_GAP_MS,
+  PASS_FRACTION,
+  RELEASE_GAP_MS,
+  SCROLL_DEBOUNCE_MS,
+  SNAP_LERP,
+  TAIL_FREE_FRACTION,
+  TOUCH_SCROLLEND_FALLBACK_MS,
+  USER_INPUT_MAX_AGE_MS,
+} from './heroConfig'
+
+/** @typedef {'IDLE' | 'DRIVING' | 'SETTLING'} SoftSnapState */
+/** @typedef {'drive' | 'decay'} InputPhase */
+/** @typedef {{ y: number, activeMin?: number, activeMax?: number }} SnapPoint */
 
 /**
- * @typedef {{ y: number, activeMin?: number, activeMax?: number }} SnapPoint
+ * Pure input-phase tracker. Feed wheel/touch deltaY + timestamps from Lenis
+ * `virtualScroll`. Classifies each event as drive or decay.
+ *
+ * @returns {{
+ *   feed: (deltaY: number, now?: number) => InputPhase,
+ *   reset: () => void,
+ *   getLastAbsDelta: () => number,
+ * }}
  */
+export function createInputPhaseTracker() {
+  /** @type {number[]} */
+  let absDeltas = []
+  let prevAbs = 0
+  let prevSigned = 0
+  let lastAt = 0
+  let nonIncreasing = 0
+
+  function reset() {
+    absDeltas = []
+    prevAbs = 0
+    prevSigned = 0
+    lastAt = 0
+    nonIncreasing = 0
+  }
+
+  /**
+   * @param {number} deltaY
+   * @param {number} [now]
+   * @returns {InputPhase}
+   */
+  function feed(deltaY, now = performance.now()) {
+    const abs = Math.abs(deltaY)
+    const signed = Math.sign(deltaY) || prevSigned || 1
+    const gap = lastAt ? now - lastAt : Infinity
+
+    let phase = /** @type {InputPhase} */ ('drive')
+
+    const newGesture = gap > GESTURE_GAP_MS
+    const grew = prevAbs > 0 && abs > prevAbs * DRIVE_GROWTH
+    const reversed = prevSigned !== 0 && signed !== 0 && signed !== prevSigned
+
+    if (newGesture || grew || reversed || absDeltas.length === 0) {
+      phase = 'drive'
+      nonIncreasing = 0
+      if (newGesture) absDeltas = []
+    } else if (abs <= prevAbs + 1e-6) {
+      nonIncreasing += 1
+      const window = absDeltas.slice(-DECAY_WINDOW)
+      const maxRecent = window.length
+        ? Math.max(...window, abs)
+        : abs
+      if (
+        nonIncreasing >= DECAY_STREAK &&
+        abs < maxRecent * DECAY_VS_MAX
+      ) {
+        phase = 'decay'
+      } else {
+        phase = 'drive'
+      }
+    } else {
+      nonIncreasing = 0
+      phase = 'drive'
+    }
+
+    absDeltas.push(abs)
+    if (absDeltas.length > DECAY_WINDOW + 2) {
+      absDeltas = absDeltas.slice(-DECAY_WINDOW - 2)
+    }
+    prevAbs = abs
+    prevSigned = signed
+    lastAt = now
+    return phase
+  }
+
+  return {
+    feed,
+    reset,
+    getLastAbsDelta: () => prevAbs,
+  }
+}
+
+/**
+ * Pick snap Y from projected landing.
+ *
+ * @param {number} projectedY
+ * @param {number} currentY
+ * @param {number} direction  +1 down / -1 up
+ * @param {number[]} points   sorted Y values
+ * @param {number} [activeMax] scrub end — enables tail free-scroll
+ * @returns {number | null}
+ */
+export function pickSnap(
+  projectedY,
+  currentY,
+  direction,
+  points,
+  activeMax,
+) {
+  if (!points.length) return null
+  const sorted = points.slice().sort((a, b) => a - b)
+  const dir = direction >= 0 ? 1 : -1
+  const first = sorted[0]
+  const last = sorted[sorted.length - 1]
+
+  // Tail segment (last point → scrub end): free scroll once projected passes
+  // last + TAIL_FREE_FRACTION × segment; otherwise settle on lastPoint.
+  if (Number.isFinite(activeMax) && activeMax > last && projectedY > last) {
+    const segment = activeMax - last
+    if (projectedY >= last + TAIL_FREE_FRACTION * segment) {
+      return null
+    }
+    return last
+  }
+
+  if (sorted.length === 1) {
+    return first
+  }
+
+  // Projected before first or after last (no activeMax / already handled): nearest.
+  if (projectedY <= first) return first
+  if (projectedY >= last) return last
+
+  for (let i = 0; i < sorted.length - 1; i += 1) {
+    const a = sorted[i]
+    const b = sorted[i + 1]
+    const span = b - a
+    if (span <= 0) continue
+
+    // Intentional fly-through past this segment → nearest to projected landing.
+    if (dir > 0 && projectedY >= b + PASS_FRACTION * span) {
+      continue
+    }
+    if (dir < 0 && projectedY <= a - PASS_FRACTION * span) {
+      continue
+    }
+
+    if (projectedY >= a && projectedY <= b) {
+      // Point 0 and every other notch use the same COMMIT_FRACTION rule.
+      if (dir >= 0) {
+        return projectedY >= a + COMMIT_FRACTION * span ? b : a
+      }
+      return projectedY <= b - COMMIT_FRACTION * span ? a : b
+    }
+  }
+
+  return nearest(projectedY, sorted)
+}
+
+/**
+ * @param {number} y
+ * @param {number[]} points
+ */
+function nearest(y, points) {
+  let best = points[0]
+  let bestDist = Math.abs(best - y)
+  for (let i = 1; i < points.length; i += 1) {
+    const dist = Math.abs(points[i] - y)
+    if (dist < bestDist) {
+      best = points[i]
+      bestDist = dist
+    }
+  }
+  return best
+}
 
 /**
  * @param {number | SnapPoint} entry
@@ -71,20 +240,23 @@ export function createSoftSnapController({
   isReducedMotion,
   registry,
 }) {
-  let pointerDown = false
-  let settling = false
-  let settleTarget = null
+  /** @type {SoftSnapState} */
+  let state = 'IDLE'
   let settleId = 0
   let lastScrollY = 0
   let lastScrollAt = 0
-  let lastAbsVelocity = 0
-  let paceVelocity = 0
+  let lastUserInputAt = 0
+  /** Last time Lenis virtualScroll saw wheel/touch (for non-wheel debounce gating). */
+  let lastVirtualScrollAt = 0
   let travelDir = 1
-  let stopArm = 0
-  let inputCoolUntil = 0
-  let unsubScroll = null
-  let unsubVirtual = null
   let destroyed = false
+  let releaseTimer = 0
+  let scrollDebounce = 0
+  let touchFallbackTimer = 0
+  let coarsePointer = false
+  let unsubScroll = null
+
+  const tracker = createInputPhaseTracker()
 
   /** @returns {SnapPoint[]} */
   function allPoints(scrollY) {
@@ -102,180 +274,190 @@ export function createSoftSnapController({
     return points.sort((a, b) => a.y - b.y)
   }
 
-  function captureRadius(i, points) {
-    const p = points[i].y
-    const prev = points[i - 1]?.y
-    const next = points[i + 1]?.y
-    const gapBefore = prev == null ? Infinity : p - prev
-    const gapAfter = next == null ? Infinity : next - p
-    const gap = Math.min(gapBefore, gapAfter)
-    const maxPx = window.innerHeight * CAPTURE_MAX_VH
-    if (gap === Infinity) return Math.min(window.innerHeight * 0.4, maxPx)
-    return Math.min(gap * CAPTURE_FRACTION, maxPx)
-  }
-
-  /**
-   * Nearest snap only when already within broken-frame epsilon
-   * (or within capture radius if forceFullCapture — unused by directional path).
-   */
-  function nearestBrokenFrame(y, points) {
-    if (!points.length) return null
-    let best = null
-    let bestDist = Infinity
-    for (let i = 0; i < points.length; i += 1) {
-      const p = points[i].y
-      const dist = Math.abs(p - y)
-      if (dist > BROKEN_FRAME_EPS_PX || dist >= bestDist) continue
-      best = p
-      bestDist = dist
+  function clearReleaseTimer() {
+    if (releaseTimer) {
+      window.clearTimeout(releaseTimer)
+      releaseTimer = 0
     }
-    return best
   }
 
-  /**
-   * Prefer snap ahead while moving. Do not reverse to nearest across a section.
-   * Idle/fromStop with no ahead: only recover if already within broken-frame eps.
-   */
-  function pickTarget(y, points, dir, preferDirection) {
-    if (!points.length) return null
+  function clearScrollDebounce() {
+    if (scrollDebounce) {
+      window.clearTimeout(scrollDebounce)
+      scrollDebounce = 0
+    }
+  }
 
-    if (preferDirection && dir !== 0) {
-      let bestAhead = null
-      let bestAheadDist = Infinity
-      for (let i = 0; i < points.length; i += 1) {
-        const p = points[i].y
-        const delta = p - y
-        if (delta * dir < -1) continue
-        const dist = Math.abs(delta)
-        if (dist > captureRadius(i, points) || dist >= bestAheadDist) continue
-        bestAhead = p
-        bestAheadDist = dist
+  function clearTouchFallback() {
+    if (touchFallbackTimer) {
+      window.clearTimeout(touchFallbackTimer)
+      touchFallbackTimer = 0
+    }
+  }
+
+  function armReleaseTimer() {
+    clearReleaseTimer()
+    releaseTimer = window.setTimeout(() => {
+      releaseTimer = 0
+      if (destroyed) return
+      if (state === 'DRIVING' || state === 'IDLE') {
+        commit()
       }
-      if (bestAhead != null) return bestAhead
-      // No reverse fallback while traveling — leave free-scroll zones alone.
-      return nearestBrokenFrame(y, points)
-    }
-
-    return nearestBrokenFrame(y, points)
-  }
-
-  function durationForPace(dist, absFrameVelocity) {
-    const pxPerSec = Math.max(absFrameVelocity * 60, MIN_PX_PER_SEC)
-    let duration = (dist / pxPerSec) * 1.15
-    if (dist < 120) duration = Math.min(duration, 0.35)
-    const minDur = Math.min(MIN_DURATION, 0.18 + dist / 2000)
-    return Math.min(MAX_DURATION, Math.max(minDur, duration))
-  }
-
-  function easeOutSine(t) {
-    return 1 - Math.cos((t * Math.PI) / 2)
-  }
-
-  function isOurSettle(lenis) {
-    return Boolean(settling && lenis?.userData?.softSnap)
-  }
-
-  function clearSettling() {
-    settling = false
-    settleTarget = null
-    settleId += 1
-  }
-
-  /** Invalidate settle flags and freeze Lenis if we still own the smooth scroll. */
-  function interruptSettle() {
-    const lenis = getLenis()
-    const owned = isOurSettle(lenis)
-    clearSettling()
-    if (owned && lenis) {
-      lenis.scrollTo(lenis.scroll, { immediate: true })
-    }
+    }, RELEASE_GAP_MS)
   }
 
   /**
-   * @param {{ force?: boolean, fromStop?: boolean }} [opts]
-   * force/fromStop: ignore velocity gate; prefer ahead then broken-frame eps only.
+   * Cancel SETTLING without hard-stopping the glide — release ownership so
+   * Lenis / user input can take over immediately.
    */
-  function trySettle({ force = false, fromStop = false } = {}) {
-    if (destroyed || pointerDown) return
+  function interruptSettle() {
+    settleId += 1
+    if (state === 'SETTLING') state = 'IDLE'
+  }
+
+  function markProgrammatic() {
+    // Suppress commit until a fresh user gesture; bump past the input window.
+    lastUserInputAt = 0
+    interruptSettle()
+  }
+
+  function recentUserInput() {
+    return (
+      lastUserInputAt > 0 &&
+      performance.now() - lastUserInputAt <= USER_INPUT_MAX_AGE_MS
+    )
+  }
+
+  function commit() {
+    if (destroyed) return
     if (isReducedMotion()) return
+    if (!recentUserInput()) return
+
     const lenis = getLenis()
     if (!lenis) return
+    if (!lenis.isScrolling && Math.abs(lenis.velocity ?? 0) < 0.01) return
 
-    // Coast settle must wait out post-input cooldown; idle force may proceed.
-    if (!force && !fromStop && performance.now() < inputCoolUntil) return
-
-    const frameVelocity = lenis.velocity ?? 0
-    const absV = Math.abs(frameVelocity)
-
-    // Allow take-over of Lenis coast; only skip if still too fast and not forced.
-    if (!force && !fromStop && absV > COMMIT_VELOCITY && absV >= paceVelocity * 0.95) {
-      return
-    }
-
-    const y = lenis.scroll ?? window.scrollY
-    const points = allPoints(y)
+    const projected = lenis.targetScroll
+    const currentY = lenis.animatedScroll ?? lenis.scroll ?? window.scrollY
+    const points = allPoints(currentY)
     if (!points.length) return
 
-    const dir = Math.sign(frameVelocity) || travelDir
-    const target = pickTarget(y, points, dir, fromStop || absV > 0.25)
-    if (target == null || Math.abs(target - y) < 0.75) return
+    const ys = points.map((p) => p.y)
+    const activeMax = points.reduce((max, p) => {
+      if (p.activeMax == null) return max
+      return max == null ? p.activeMax : Math.max(max, p.activeMax)
+    }, /** @type {number | null} */ (null))
 
-    if (settling && settleTarget != null && Math.abs(settleTarget - target) < 1) {
-      return
-    }
+    const dir =
+      Math.sign(lenis.velocity) ||
+      Math.sign(projected - currentY) ||
+      travelDir
 
-    const dist = Math.abs(target - y)
-    const pace = Math.max(absV, paceVelocity, 0.4)
-    const duration = durationForPace(dist, pace)
+    const target = pickSnap(projected, currentY, dir, ys, activeMax ?? undefined)
+    if (target == null) return
+    if (Math.abs(target - currentY) < 1) return
+
     const id = ++settleId
+    state = 'SETTLING'
 
-    settling = true
-    settleTarget = target
-
-    // Replaces any in-flight Lenis smooth scroll (coast handoff).
     lenis.scrollTo(target, {
-      duration,
-      easing: easeOutSine,
+      lerp: SNAP_LERP,
       userData: { softSnap: true },
       onComplete: () => {
         if (id !== settleId) return
-        settling = false
-        settleTarget = null
-        paceVelocity = 0
+        state = 'IDLE'
       },
     })
   }
 
-  function armStopSettle() {
-    if (stopArm) window.clearTimeout(stopArm)
-    stopArm = window.setTimeout(() => {
-      stopArm = 0
-      if (destroyed || pointerDown) return
-      if (performance.now() < inputCoolUntil) {
-        armStopSettle()
-        return
+  /**
+   * Lenis constructor `virtualScroll` hook.
+   * While SETTLING: decay is swallowed (preventDefault + return false);
+   * drive cancels settle and returns true.
+   *
+   * @param {{ deltaX: number, deltaY: number, event: WheelEvent | TouchEvent }} data
+   * @returns {boolean}
+   */
+  function handleVirtualScroll(data) {
+    if (destroyed || isReducedMotion()) return true
+
+    const now = performance.now()
+    lastUserInputAt = now
+    lastVirtualScrollAt = now
+    const phase = tracker.feed(data.deltaY, now)
+    if (Math.abs(data.deltaY) > 0.01) {
+      travelDir = Math.sign(data.deltaY) || travelDir
+    }
+
+    if (state === 'SETTLING') {
+      if (phase === 'decay') {
+        if (data.event?.cancelable) data.event.preventDefault()
+        return false
       }
-      // Safety net: settle even if Lenis is still marked smooth (take over).
-      trySettle({ force: true, fromStop: true })
-    }, STOP_ARM_MS)
+      // drive cancels settle — Lenis takes over immediately
+      interruptSettle()
+      state = 'DRIVING'
+      armReleaseTimer()
+      return true
+    }
+
+    state = 'DRIVING'
+    armReleaseTimer()
+
+    if (phase === 'decay') {
+      clearReleaseTimer()
+      commit()
+    }
+
+    return true
   }
 
-  function clearStopArm() {
-    if (stopArm) {
-      window.clearTimeout(stopArm)
-      stopArm = 0
+  function onLenisScroll(lenisInstance) {
+    if (destroyed) return
+    const scroll = lenisInstance.scroll
+    const velocity = lenisInstance.velocity ?? 0
+    lastScrollY = scroll
+    lastScrollAt = performance.now()
+    if (Math.abs(velocity) > 0.15) {
+      travelDir = Math.sign(velocity) || travelDir
+    }
+
+    // Non-wheel scrolls (scrollbar, keyboard): debounce then commit.
+    // Skip while we already own a soft-snap settle or just saw wheel/touch.
+    if (state === 'SETTLING') return
+    if (lenisInstance.userData?.softSnap) return
+    if (lenisInstance.userData?.programmatic) return
+
+    const now = performance.now()
+    const fromWheelTouch = now - lastVirtualScrollAt < RELEASE_GAP_MS + 40
+
+    if (coarsePointer) {
+      clearTouchFallback()
+      touchFallbackTimer = window.setTimeout(() => {
+        touchFallbackTimer = 0
+        if (destroyed || state === 'SETTLING') return
+        lastUserInputAt = performance.now()
+        commit()
+      }, TOUCH_SCROLLEND_FALLBACK_MS)
+      return
+    }
+
+    if (!fromWheelTouch) {
+      lastUserInputAt = now
+      clearScrollDebounce()
+      scrollDebounce = window.setTimeout(() => {
+        scrollDebounce = 0
+        if (destroyed || state === 'SETTLING') return
+        if (state === 'IDLE' || state === 'DRIVING') commit()
+      }, SCROLL_DEBOUNCE_MS)
     }
   }
 
-  function onPointerDown() {
-    pointerDown = true
-    clearStopArm()
-    interruptSettle()
-  }
-
-  function onPointerUp() {
-    pointerDown = false
-    trySettle({ force: true, fromStop: true })
+  function onScrollEnd() {
+    if (destroyed || !coarsePointer) return
+    clearTouchFallback()
+    lastUserInputAt = performance.now()
+    if (state !== 'SETTLING') commit()
   }
 
   function bindLenis(lenis) {
@@ -283,96 +465,27 @@ export function createSoftSnapController({
       unsubScroll()
       unsubScroll = null
     }
-    if (unsubVirtual) {
-      unsubVirtual()
-      unsubVirtual = null
-    }
     if (!lenis) return
 
-    const onVirtualScroll = () => {
-      inputCoolUntil = performance.now() + INPUT_COOLDOWN_MS
-      clearStopArm()
-      // New user input interrupts an in-flight settle; Lenis replaces the animation.
-      if (settling) clearSettling()
-    }
-
-    const onScroll = (lenisInstance) => {
-      if (destroyed) return
-      const scroll = lenisInstance.scroll
-      const velocity = lenisInstance.velocity ?? 0
-      const absV = Math.abs(velocity)
-      lastScrollY = scroll
-      lastScrollAt = performance.now()
-
-      if (absV > 0.15) {
-        travelDir = Math.sign(velocity)
-        paceVelocity = Math.max(absV, paceVelocity * 0.92)
-        if (absV > paceVelocity) paceVelocity = absV
-      } else {
-        paceVelocity *= 0.98
-      }
-
-      if (pointerDown) {
-        lastAbsVelocity = absV
-        return
-      }
-
-      // Interrupted settle (user scrolled again).
-      if (settling && absV > CANCEL_VELOCITY && absV > lastAbsVelocity + 0.05) {
-        clearSettling()
-      }
-
-      // Primary path: take over while decelerating — including during Lenis coast.
-      if (!settling && performance.now() >= inputCoolUntil) {
-        const decelerating = absV < lastAbsVelocity - 0.015
-        if (decelerating && absV <= COMMIT_VELOCITY && paceVelocity > 0.15) {
-          trySettle()
-        }
-      }
-
-      lastAbsVelocity = absV
-
-      // Idle safety net (also runs during foreign smooth so we never wait it out).
-      if (!settling) {
-        armStopSettle()
-      } else {
-        clearStopArm()
-      }
-    }
-
-    lenis.on('virtual-scroll', onVirtualScroll)
+    const onScroll = (instance) => onLenisScroll(instance)
     lenis.on('scroll', onScroll)
-    unsubVirtual = () => lenis.off('virtual-scroll', onVirtualScroll)
     unsubScroll = () => lenis.off('scroll', onScroll)
   }
 
   function attach() {
-    window.addEventListener('pointerdown', onPointerDown, { passive: true })
-    window.addEventListener('pointerup', onPointerUp, { passive: true })
-    window.addEventListener('pointercancel', onPointerUp, { passive: true })
-    window.addEventListener('touchend', onPointerUp, { passive: true })
+    coarsePointer = window.matchMedia('(pointer: coarse)').matches
+    window.addEventListener('scrollend', onScrollEnd, { passive: true })
     bindLenis(getLenis())
   }
 
   function detach() {
     destroyed = true
-    clearStopArm()
+    clearReleaseTimer()
+    clearScrollDebounce()
+    clearTouchFallback()
     if (unsubScroll) unsubScroll()
-    if (unsubVirtual) unsubVirtual()
-    window.removeEventListener('pointerdown', onPointerDown)
-    window.removeEventListener('pointerup', onPointerUp)
-    window.removeEventListener('pointercancel', onPointerUp)
-    window.removeEventListener('touchend', onPointerUp)
-  }
-
-  /**
-   * Lenis constructor `virtualScroll` hook. Phase 4 replaces this with the
-   * intent-based drive/decay classifier. Until then, always allow Lenis.
-   * @param {{ deltaX: number, deltaY: number, event: WheelEvent | TouchEvent }} _data
-   * @returns {boolean}
-   */
-  function handleVirtualScroll(_data) {
-    return true
+    unsubScroll = null
+    window.removeEventListener('scrollend', onScrollEnd)
   }
 
   return {
@@ -381,7 +494,13 @@ export function createSoftSnapController({
     bindLenis,
     interruptSettle,
     handleVirtualScroll,
-    refresh: () => trySettle({ force: true, fromStop: true }),
+    markProgrammatic,
+    refresh: () => {
+      if (recentUserInput()) commit()
+    },
+    get state() {
+      return state
+    },
     get lastScrollY() {
       return lastScrollY
     },

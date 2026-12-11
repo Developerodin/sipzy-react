@@ -205,10 +205,16 @@ export function ScrollProvider({ children }) {
     const { behavior = 'smooth', offset = 0 } = options
     const reduced = getPrefersReducedMotion()
     const lenis = lenisRef.current
+    softSnapRef.current?.markProgrammatic?.()
+
+    const programmatic = { programmatic: true }
 
     if (typeof target === 'number') {
       if (lenis && !reduced && behavior !== 'auto') {
-        lenis.scrollTo(target + offset, { immediate: behavior === 'auto' })
+        lenis.scrollTo(target + offset, {
+          immediate: behavior === 'auto',
+          userData: programmatic,
+        })
       } else {
         window.scrollTo({
           top: target + offset,
@@ -226,7 +232,10 @@ export function ScrollProvider({ children }) {
         const y = snapGetY()
         if (Number.isFinite(y)) {
           if (lenis && !reduced && behavior !== 'auto') {
-            lenis.scrollTo(y + offset, { immediate: false })
+            lenis.scrollTo(y + offset, {
+              immediate: false,
+              userData: programmatic,
+            })
           } else {
             window.scrollTo({
               top: y + offset,
@@ -249,7 +258,10 @@ export function ScrollProvider({ children }) {
         const y = snapGetY()
         if (Number.isFinite(y)) {
           if (lenis && !reduced && behavior !== 'auto') {
-            lenis.scrollTo(y + offset, { immediate: false })
+            lenis.scrollTo(y + offset, {
+              immediate: false,
+              userData: programmatic,
+            })
           } else {
             window.scrollTo({
               top: y + offset,
@@ -262,7 +274,11 @@ export function ScrollProvider({ children }) {
     }
 
     if (lenis && !reduced && behavior !== 'auto') {
-      lenis.scrollTo(el, { offset, immediate: false })
+      lenis.scrollTo(el, {
+        offset,
+        immediate: false,
+        userData: programmatic,
+      })
     } else {
       el.scrollIntoView({
         behavior: behavior === 'auto' || reduced ? 'auto' : 'smooth',
