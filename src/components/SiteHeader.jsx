@@ -1,3 +1,22 @@
+const NAV_LINKS = [
+  { href: '#moods', label: '8% moods' },
+  { href: '#find', label: 'Find yours' },
+  { href: '#range', label: 'The range' },
+  { href: '#story', label: 'Our mood' },
+  { href: '#ritual', label: 'How to Sipzy' },
+]
+
+function NavAurora() {
+  return (
+    <span className="aurora" aria-hidden="true">
+      <span className="aurora__item" />
+      <span className="aurora__item" />
+      <span className="aurora__item" />
+      <span className="aurora__item" />
+    </span>
+  )
+}
+
 export default function SiteHeader() {
   return (
     <header className="site-header" data-header data-theme="dark">
@@ -14,11 +33,12 @@ export default function SiteHeader() {
         />
       </a>
       <nav aria-label="Primary navigation">
-        <a href="#moods">8% moods</a>
-        <a href="#find">Find yours</a>
-        <a href="#range">The range</a>
-        <a href="#story">Our mood</a>
-        <a href="#ritual">How to Sipzy</a>
+        {NAV_LINKS.map(({ href, label }) => (
+          <a key={href} href={href}>
+            {label}
+            <NavAurora />
+          </a>
+        ))}
       </nav>
       <a className="header-pill" href="#contact">
         Say hello <span aria-hidden="true">↗</span>
