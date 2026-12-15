@@ -64,9 +64,6 @@ export default function HeroScroll() {
           </div>
           <div className="hero-stage hero-stage--final" data-stage="2">
             <h2>Meet the moods.</h2>
-            <a href="#range" className="round-link">
-              Explore all flavours <span aria-hidden="true">↓</span>
-            </a>
           </div>
         </div>
 
