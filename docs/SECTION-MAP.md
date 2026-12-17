@@ -404,7 +404,7 @@ Closing cream band: black wordmark, social placeholders, tagline, copyright, pin
 - Mobile (≤640): centered stack — logo → tagline → socials → rule → copyright
 - Black logo `sipzy-logo-black.svg` (no tint) linking to `#top`
 - Socials: Instagram / YouTube / TikTok / X circular outline buttons → `#` (wire later); hover turns glyph `--purple`
-- Tagline: Fraunces italic “Good mood.” (`--ink`) + “Sipzy mood.” (`#ffb0d6`)
+- Tagline: Fraunces 900, `letter-spacing: -0.06em`, `line-height: 0.91` — upright “Good mood.” (`--ink`) + italic 600 “Sipzy mood.” (`#ffb0d6`)
 - Copyright: “© 2026 Sipzy. All rights reserved.” (DM Sans)
 - Bottom art: inline wave SVG (`#ffb0d6`) + `/assets/steel-cap.webp` on the right
 

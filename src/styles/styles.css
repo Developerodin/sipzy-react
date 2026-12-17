@@ -1809,7 +1809,7 @@ input {
   position: relative;
   overflow: hidden;
   color: var(--ink);
-  background: var(--cream);
+  background: white;
   padding: 2.75rem var(--pad) 0;
 }
 .footer-main {
@@ -1866,10 +1866,10 @@ input {
 .footer-tagline {
   margin: 0;
   font-family: "Fraunces", Georgia, serif;
-  font-style: italic;
-  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
-  font-weight: 500;
-  line-height: 1.2;
+  font-size: clamp(1.45rem, 1.6vw, 1.35rem);
+  font-weight: 600;
+  letter-spacing: -0.07em;
+  line-height: 0.91;
   white-space: nowrap;
 }
 .footer-tagline-good {
@@ -1877,6 +1877,8 @@ input {
 }
 .footer-tagline-sipzy {
   color: #ffb0d6;
+  font-style: italic;
+  font-weight: 600;
 }
 .footer-rule {
   display: none;
