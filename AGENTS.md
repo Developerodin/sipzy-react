@@ -56,14 +56,11 @@ Wrapped in `ScrollProvider`:
 
 1. `SkipLink` / `SiteHeader`
 2. `HeroScroll` — scroll-scrubbed bottle film + ticker
-3. `EightMoods` — autoplay 8% flavour loop under the ticker
-4. `Ritual` — Chill / Pop / Sipzy serve guide
-5. `FindYourSipzy` — 16% bottle orbit
-6. `RangeSection` — 8% / 16% product rail
-7. `DuoCompare` — 8% vs 16% panels
-8. `IntroStory` — brand statement
-9. `ManifestoContact` — sticky horizontal push → contact
-10. `SiteFooter`
+3. `Ritual` — Chill / Pop / Sipzy serve guide
+4. `FindYourSipzy` — 16% bottle orbit
+5. `DuoCompare` — 8% vs 16% panels
+6. `ManifestoContact` — sticky horizontal push → contact
+7. `SiteFooter`
 
 ## Key directories
 
@@ -76,7 +73,7 @@ Wrapped in `ScrollProvider`:
 | `src/lib/scroll/heroConfig.js` | Hero stage/snap progress, `HERO_FPS`, Lenis + snap tunables |
 | `src/lib/scroll/requestRefresh.js` | Debounced `ScrollTrigger.refresh` with settle/scroll deferral |
 | `src/lib/scroll/heroDebug.js` | Dev-only `?nosnap` / `?novideo` / `?heroDebug=1` HUD |
-| `src/data/` | `products`, `findBottles`, `fruitFlavours` |
+| `src/data/` | `findBottles` |
 | `public/assets/` | Media; reference as `/assets/...` in JSX and CSS |
 | `.agents/skills/gsap-*` | Official GSAP skills — read before motion/scroll changes |
 | `docs/SECTION-MAP.md` | Layout, breakpoints, scroll/hover behavior (source of truth) |
@@ -88,6 +85,7 @@ Wrapped in `ScrollProvider`:
 - Honor `prefers-reduced-motion` branches everywhere motion exists.
 - Soft-snap / Lenis / ScrollTrigger coupling is load-bearing for hero, find, and manifesto→contact — change carefully and verify at **375 / 640 / 747 / 768 / 900 / 1280 / 1440**.
 - Hero soft-snap notches and copy stages share `SNAP_POINTS` / `STAGE_BREAKS` = `0, 1/3, 2/3` in `heroConfig.js` (not `0 / 0.5 / 1`). Do not use ScrollTrigger built-in `snap` or ScrollSmoother.
-- Range cards use **webp** under `/assets/products-webp/{8\|16}/`; Find / Duo use **PNG** cutouts under `/assets/bottles/`.
+- Raster photos and cutouts ship as **WebP** (keep alpha on bottles and the steel cap). Logos stay **SVG**. Video ships as **WebM** with an **MP4** fallback for the hero scrub film.
 - Do not invent asset paths; check `docs/ASSETS.md` and `src/data/*`.
+- Any new section preloads above-the-fold media (`<link rel="preload">` or `fetchpriority="high"`). Below-the-fold images use `loading="lazy"` and `decoding="async"`, with `width` and `height` set. Do not lazy-load the hero film or the header logos.
 - Prefer small, focused changes over broad restyles.

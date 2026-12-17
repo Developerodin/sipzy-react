@@ -5,12 +5,9 @@ import { useReveal } from './hooks/useReveal'
 import SkipLink from './components/SkipLink'
 import SiteHeader from './components/SiteHeader'
 import HeroScroll from './components/HeroScroll'
-import EightMoods from './components/EightMoods'
 import Ritual from './components/Ritual'
 import FindYourSipzy from './components/FindYourSipzy'
-import RangeSection from './components/RangeSection'
 import DuoCompare from './components/DuoCompare'
-import IntroStory from './components/IntroStory'
 import ManifestoContact from './components/ManifestoContact'
 import SiteFooter from './components/SiteFooter'
 import './styles/styles.css'
@@ -26,12 +23,9 @@ function SipzySite() {
       <SiteHeader />
       <main id="main">
         <HeroScroll />
-        <EightMoods />
         <Ritual />
         <FindYourSipzy />
-        <RangeSection />
         <DuoCompare />
-        <IntroStory />
         <ManifestoContact />
       </main>
       <SiteFooter />

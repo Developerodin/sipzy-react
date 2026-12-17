@@ -22,13 +22,22 @@ export default function HeroScroll() {
           preload="auto"
           disablePictureInPicture
           disableRemotePlayback
-          poster="/assets/hero-poster.png"
+          poster="/assets/hero-poster.webp"
           aria-label="A Sipzy Jamun Shot bottle floating through a purple world and joining the full flavour range"
         >
+          <source
+            src="/assets/video/sipzy-scroll-hero-mobile.webm"
+            type="video/webm"
+            media="(max-width: 640px)"
+          />
           <source
             src="/assets/video/sipzy-scroll-hero-mobile.mp4"
             type="video/mp4"
             media="(max-width: 640px)"
+          />
+          <source
+            src="/assets/video/sipzy-scroll-hero-web.webm"
+            type="video/webm"
           />
           <source
             src="/assets/video/sipzy-scroll-hero-web.mp4"

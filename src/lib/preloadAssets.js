@@ -1,5 +1,5 @@
 /**
- * Asset preload gates for Hero video + FTS fruit/bottle images.
+ * Asset preload gates for the hero poster and scrub film.
  * Encodes path segments so filenames with spaces resolve reliably.
  */
 
@@ -155,21 +155,4 @@ export function preloadVideo(video, options = {}) {
 
     if (ready()) return
   })
-}
-
-/**
- * @param {{ fruit: string, bottle: string }} flavour
- */
-export function preloadFruitFlavour(flavour) {
-  return Promise.all([
-    preloadImage(flavour.fruit),
-    preloadImage(flavour.bottle),
-  ])
-}
-
-/**
- * @param {Array<{ fruit: string, bottle: string }>} flavours
- */
-export function preloadAllFruitFlavours(flavours) {
-  return Promise.all(flavours.map((f) => preloadFruitFlavour(f)))
 }

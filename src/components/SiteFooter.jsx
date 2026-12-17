@@ -22,7 +22,14 @@ export default function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-main">
         <a className="footer-wordmark" href="#top" aria-label="Sipzy home">
-          <img src="/assets/sipzy-logo-black.svg" alt="" />
+          <img
+            src="/assets/sipzy-logo-black.svg"
+            alt=""
+            width={1000}
+            height={500}
+            loading="lazy"
+            decoding="async"
+          />
         </a>
 
         <div className="footer-social" aria-label="Social media">
@@ -70,8 +77,12 @@ export default function SiteFooter() {
         </svg>
         <img
           className="footer-cap"
-          src="/assets/products-webp/16/steel%20cap.png"
+          src="/assets/steel-cap.webp"
           alt=""
+          width={483}
+          height={483}
+          loading="lazy"
+          decoding="async"
         />
       </div>
     </footer>

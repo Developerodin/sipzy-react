@@ -47,6 +47,8 @@ export default function FindYourSipzy() {
                     <img
                       src={bottle.src}
                       alt=""
+                      width={1254}
+                      height={1254}
                       loading="lazy"
                       decoding="async"
                       draggable="false"

@@ -40,9 +40,12 @@ export default function DuoCompare() {
           <p>275 ml · 7 fruit-led moods</p>
         </div>
         <img
-          src="/assets/bottles/07-watermelon-wave-8pct-275ml.png"
+          src="/assets/bottles/07-watermelon-wave-8pct-275ml.webp"
           alt="Sipzy Watermelon Wave 8% bottle"
+          width={1254}
+          height={1254}
           loading="lazy"
+          decoding="async"
         />
       </article>
       <article className="duo-panel duo-panel--bold">
@@ -59,9 +62,12 @@ export default function DuoCompare() {
           <p>330 ml · 5 vintage-inspired moods</p>
         </div>
         <img
-          src="/assets/bottles/11-jamun-cask-16pct-330ml.png"
+          src="/assets/bottles/11-jamun-cask-16pct-330ml.webp"
           alt="Sipzy Jamun Cask 16% bottle"
+          width={1254}
+          height={1254}
           loading="lazy"
+          decoding="async"
         />
       </article>
     </section>

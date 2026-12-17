@@ -1,8 +1,5 @@
 const NAV_LINKS = [
-  { href: '#moods', label: '8% moods' },
   { href: '#find', label: 'Find yours' },
-  { href: '#range', label: 'The range' },
-  { href: '#story', label: 'Our mood' },
   { href: '#ritual', label: 'How to Sipzy' },
 ]
 
@@ -25,11 +22,17 @@ export default function SiteHeader() {
           className="wordmark-logo wordmark-logo--white"
           src="/assets/sipzy-logo-white.svg"
           alt=""
+          width={1000}
+          height={500}
+          decoding="async"
         />
         <img
           className="wordmark-logo wordmark-logo--black"
           src="/assets/sipzy-logo-black.svg"
           alt=""
+          width={1000}
+          height={500}
+          decoding="async"
         />
       </a>
       <nav aria-label="Primary navigation">

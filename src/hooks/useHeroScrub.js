@@ -6,12 +6,21 @@ import { HERO_FPS, SNAP_POINTS, STAGE_BREAKS } from '../lib/scroll/heroConfig'
 import { heroDebugFlags, mountHeroDebugHud } from '../lib/scroll/heroDebug'
 import { requestRefresh } from '../lib/scroll/requestRefresh'
 import { getSoftSnapDebugState } from '../lib/scroll/softSnap'
+import { preloadImage, preloadVideo } from '../lib/preloadAssets'
 
 gsap.registerPlugin(ScrollTrigger)
 
+const HERO_POSTER = '/assets/hero-poster.webp'
+
 const VIDEO_SOURCES = {
-  mobile: '/assets/video/sipzy-scroll-hero-mobile.mp4',
-  desktop: '/assets/video/sipzy-scroll-hero-web.mp4',
+  mobile: {
+    webm: '/assets/video/sipzy-scroll-hero-mobile.webm',
+    mp4: '/assets/video/sipzy-scroll-hero-mobile.mp4',
+  },
+  desktop: {
+    webm: '/assets/video/sipzy-scroll-hero-web.webm',
+    mp4: '/assets/video/sipzy-scroll-hero-web.mp4',
+  },
 }
 
 const PROGRESS_EPS = 0.0005
@@ -91,8 +100,15 @@ export function useHeroScrub(sectionRef) {
       video.disableRemotePlayback = true
     }
 
-    function activeSource() {
+    function activePair() {
       return mobileQuery.matches ? VIDEO_SOURCES.mobile : VIDEO_SOURCES.desktop
+    }
+
+    function prefersWebm() {
+      const support =
+        video.canPlayType('video/webm; codecs="vp9"') ||
+        video.canPlayType('video/webm')
+      return support === 'probably' || support === 'maybe'
     }
 
     function scrubDistance() {
@@ -235,60 +251,26 @@ export function useHeroScrub(sectionRef) {
       createHeaderTrigger()
     }
 
-    function waitForVideoReady() {
-      return new Promise((resolve, reject) => {
-        const timeoutMs = 20000
-        let settled = false
-        const timer = window.setTimeout(() => {
-          cleanup()
-          if (!settled) {
-            settled = true
-            reject(new Error('Video preload timed out'))
-          }
-        }, timeoutMs)
-
-        function ready() {
-          const durationOk =
-            Number.isFinite(video.duration) && video.duration > 0
-          if (video.readyState >= 2 && durationOk) {
-            cleanup()
-            if (!settled) {
-              settled = true
-              resolve(video)
-            }
-            return true
-          }
-          return false
-        }
-
-        function onProgress() {
-          ready()
-        }
-
-        function onError() {
-          cleanup()
-          if (!settled) {
-            settled = true
-            reject(new Error('Video failed to load'))
-          }
-        }
-
-        function cleanup() {
-          window.clearTimeout(timer)
-          video.removeEventListener('loadedmetadata', onProgress)
-          video.removeEventListener('loadeddata', onProgress)
-          video.removeEventListener('canplay', onProgress)
-          video.removeEventListener('canplaythrough', onProgress)
-          video.removeEventListener('error', onError)
-        }
-
-        video.addEventListener('loadedmetadata', onProgress)
-        video.addEventListener('loadeddata', onProgress)
-        video.addEventListener('canplay', onProgress)
-        video.addEventListener('canplaythrough', onProgress)
-        video.addEventListener('error', onError)
-        if (ready()) return
-      })
+    async function attachSource(src, gen) {
+      revokeObjectUrl()
+      try {
+        const response = await fetch(src)
+        if (!response.ok) throw new Error(`fetch ${response.status}`)
+        const blob = await response.blob()
+        if (!alive || gen !== loadGen) return false
+        objectUrl = URL.createObjectURL(blob)
+        video.src = objectUrl
+        video.load()
+        await preloadVideo(video)
+        return true
+      } catch {
+        if (!alive || gen !== loadGen) return false
+        revokeObjectUrl()
+        video.src = src
+        video.load()
+        await preloadVideo(video)
+        return true
+      }
     }
 
     async function loadActiveVideo() {
@@ -307,33 +289,30 @@ export function useHeroScrub(sectionRef) {
         return
       }
 
-      const src = activeSource()
-      revokeObjectUrl()
+      const pair = activePair()
+      const primary = prefersWebm() ? pair.webm : pair.mp4
+      preloadImage(HERO_POSTER).catch(() => {})
 
+      let attached = false
       try {
-        const response = await fetch(src)
-        if (!response.ok) throw new Error(`fetch ${response.status}`)
-        const blob = await response.blob()
-        if (!alive || gen !== loadGen) return
-        objectUrl = URL.createObjectURL(blob)
-        video.src = objectUrl
-        video.load()
-        await waitForVideoReady()
+        attached = await attachSource(primary, gen)
       } catch {
-        // Silently keep / fall back to normal src (source elements or direct).
-        if (!alive || gen !== loadGen) return
-        revokeObjectUrl()
-        video.src = src
-        video.load()
+        attached = false
+      }
+      if (!alive || gen !== loadGen) return
+      if (!attached && primary !== pair.mp4) {
         try {
-          await waitForVideoReady()
+          attached = await attachSource(pair.mp4, gen)
         } catch {
-          if (!alive || gen !== loadGen) return
-          assetsReady = false
-          createTrigger()
-          requestRefresh()
-          return
+          attached = false
         }
+      }
+      if (!alive || gen !== loadGen) return
+      if (!attached) {
+        assetsReady = false
+        createTrigger()
+        requestRefresh()
+        return
       }
 
       if (!alive || gen !== loadGen) return

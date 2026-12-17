@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useScroll } from '../context/ScrollContext'
 import { getPrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
-const CAP_SRC = '/assets/products-webp/16/steel%20cap.png'
+const CAP_SRC = '/assets/steel-cap.webp'
 const CAP_DURATION_MS = 2500
 const DESKTOP_QUERY = '(min-width: 901px)'
 
@@ -242,6 +242,9 @@ export default function Ritual() {
           src={CAP_SRC}
           alt=""
           aria-hidden="true"
+          width={483}
+          height={483}
+          loading="lazy"
           decoding="async"
         />
         <div className="ritual-grid" ref={gridRef}>
@@ -251,6 +254,9 @@ export default function Ritual() {
               <img
                 src="/assets/chill-it.webp"
                 alt=""
+                width={480}
+                height={480}
+                loading="lazy"
                 decoding="async"
               />
             </div>
@@ -263,6 +269,9 @@ export default function Ritual() {
               <img
                 src="/assets/pop-it.webp"
                 alt=""
+                width={480}
+                height={480}
+                loading="lazy"
                 decoding="async"
               />
             </div>
@@ -275,8 +284,11 @@ export default function Ritual() {
             <span>03</span>
             <div className="ritual-icon" aria-hidden="true">
               <img
-                src="/assets/sipzy-it.jpg"
+                src="/assets/sipzy-it.webp"
                 alt=""
+                width={480}
+                height={480}
+                loading="lazy"
                 decoding="async"
               />
             </div>

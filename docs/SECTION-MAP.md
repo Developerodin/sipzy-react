@@ -43,7 +43,7 @@ Paths below use site-root form `assets/...`. In the React app serve them from `p
 
 | Query | Used for |
 |-------|----------|
-| `max-width: 640px` | Hero mobile video + copy; Find field; pad; product rail columns |
+| `max-width: 640px` | Hero mobile video + copy; Find field; pad |
 | `max-width: 747px` / `min-width: 748px` | Find Sipzy orbit layout (stack vs open grid with story) |
 | `min-width: 768px` | Find head spacing |
 | `max-width: 900px` / `min-width: 901px` | Header nav hide; duo/ritual stack; ritual card sticky stack; ritual stagger delays |
@@ -84,7 +84,7 @@ Fixed chrome: wordmark, primary nav, “Say hello” pill.
 ```
 header.site-header[data-header]
   a.wordmark → img.wordmark-logo--white + img.wordmark-logo--black
-  nav → #moods, #find, #range, #story, #ritual
+  nav → #find, #ritual
   a.header-pill → #contact
 ```
 
@@ -124,16 +124,16 @@ header.site-header[data-header]
 
 ### Purpose
 
-Scroll-scrubbed ~12s bottle film with staged copy overlays; ticker nested after spacer. Ritual and intro are siblings in `App` (ritual early, intro late).
+Scroll-scrubbed ~12s bottle film with staged copy overlays; ticker nested after spacer. Ritual follows the hero in `App`.
 
 ### DOM structure
 
 ```
 section#top.hero-scroll
   .hero-sticky
-    video.hero-video[data-scroll-video] (poster hero-poster)
-      source mobile mp4 media (max-width: 640px)
-      source web mp4
+    video.hero-video[data-scroll-video] (poster hero-poster.webp)
+      source mobile webm, then mp4, media (max-width: 640px)
+      source desktop webm, then mp4
     .hero-shade
     .hero-progress > i[data-progress]
     .hero-copy
@@ -159,18 +159,18 @@ section#top.hero-scroll
 - Spacer ~`230vh`; sticky `min-height: 34rem`
 - Stages sit toward bottom; supporting `<p>` hidden
 - Stronger bottom shade gradient
-- Mobile mp4 preferred
+- Mobile WebM preferred, MP4 fallback
 
 ### Reduced motion
 
-- Hide video; sticky uses poster as CSS background (`assets/hero-poster.png`)
+- Hide video; sticky uses poster as CSS background (`assets/hero-poster.webp`)
 - Soft-snap and Lenis disabled
 
 ### Assets
 
-- `/assets/video/sipzy-scroll-hero-web.mp4`
-- `/assets/video/sipzy-scroll-hero-mobile.mp4`
-- `/assets/hero-poster.png`
+- `/assets/video/sipzy-scroll-hero-web.webm` (MP4 fallback kept)
+- `/assets/video/sipzy-scroll-hero-mobile.webm` (MP4 fallback kept)
+- `/assets/hero-poster.webp`
 
 ### JS entry (React)
 
@@ -181,7 +181,7 @@ section#top.hero-scroll
 
 - Assumed `HERO_FPS = 24`; `frame = clamp(round(progress * (frameCount - 1)))`; seek time = `(frame + 0.5) / HERO_FPS`
 - Latest-wins seek chain: `requestSeek()` from ScrollTrigger `onUpdate`; `seeked` retries for the newest desired frame (no rAF loop, no buffered-end cap)
-- After load gate, fetch active variant as Blob → `URL.createObjectURL` (fallback to normal `src` on failure)
+- After load gate, fetch the WebM when the browser can play it, otherwise the MP4. Blob → `URL.createObjectURL`; if WebM fails, retry the MP4. Keyframe about once per second so `currentTime` seeks stay smooth.
 - Header `.is-solid` / `.is-scrolled` from a second ScrollTrigger starting at scrub end (not a window scroll listener)
 
 ### Soft-snap (intent-based)
@@ -212,7 +212,7 @@ Infinite brand-line marquee sitting over/after hero scrub.
 
 - Full-bleed; acid (`--acid`) band with ink borders
 - `.ticker-track` with two `.ticker-group` duplicates for seamless loop
-- CSS keyframe animation on track (disabled under reduced motion)
+- CSS keyframe `marquee` over **37.5s** (25% slower than the previous 30s loop); disabled under reduced motion
 
 ### Copy phrases
 
@@ -221,80 +221,6 @@ Infinite brand-line marquee sitting over/after hero scrub.
 ### GSAP/Lenis
 
 - Can keep CSS marquee or GSAP infinite `xPercent`; feel must match continuous left scroll
-
----
-
-## 3b. 8% moods — `#moods` `.eight-moods`
-
-### Purpose
-
-Full-viewport autoplay loop of **7 × 8% flavours** directly under the ticker. Reference-inspired split headline + bottle + floating fruit; Sipzy accents and copy from `fruitFlavours`.
-
-### DOM
-
-```
-section#moods.eight-moods
-  .eight-moods-slide[data-moods-slide="0|1"] ×2 (crossfade pair)
-    .eight-moods-stage
-      .eight-moods-index
-      .eight-moods-title → left | bottle | right
-      .eight-moods-fruit ×3
-    .eight-moods-copy → .eight-moods-line (≤640) + .eight-moods-desc (>640)
-  [data-moods-live] visually hidden
-```
-
-### Layout / copy
-
-- Flat accent background per flavour; `data-tone="white|ink"` for type colour
-- Flavour name split around bottle; faint `01`–`07` index
-- Desktop: long `description` bottom-left; mobile ≤640: short `line` only, stacked title
-- No Order button / snacks card; free scroll (no pin/lock)
-
-### Behavior
-
-- Section owns the accent `backgroundColor` (slides are transparent) so travel stays visible
-- GSAP timeline: **4.5s** hold per flavour; ~0.75s diagonal travel (out → bottom-left, in ← top-right); first flavour falls from top
-- After land: fruit + bottle `img` subtle float; title/copy sit still; index stays put and crossfades opacity only
-- Desktop: larger bottle (~25%) tilted 10°; clean fruits 2×; blurry right fruit 2.2×; long names (`watermelon`, `cranberry`) offset left up / right down
-- Mobile ≤640: same motion; bottle size unchanged, 5° tilt; fruits 1.5× (blurry slot hidden)
-- IntersectionObserver play/pause when section leaves viewport
-- `prefers-reduced-motion`: first flavour only, no loop/travel/float
-- Header nav: `8% moods` → `#moods` (first item; still hidden ≤900px)
-
-### Assets
-
-- Bottle PNGs + fruit PNGs from `src/data/fruitFlavours.js` (`/assets/bottles/`, `/assets/fruits/`)
-
----
-
-## 4. Intro / story — `#story` `.intro.section-cover`
-
-### Purpose
-
-Brand statement late in the page (after duo compare, before manifesto).
-
-### DOM
-
-```
-.intro-orbit-wrap
-  .intro-orbit (8% / 16% decorative spans; spins)
-  .intro-orbit-cap (upright steel cap + hover shine)
-.kicker.reveal
-h2.display-copy.reveal
-.intro-grid.reveal → two paragraphs
-```
-
-### Layout
-
-- Cream section; purple accents on kicker/display
-- `.intro-grid`: two columns on desktop → one column ≤900px
-- `.intro-orbit-wrap`: absolute decorative ring; smaller/right-shifted ≤900px
-- Cap stays upright and centered in the dashed inner ring; rings/pills spin around it
-
-### Behavior
-
-- Reveal-on-scroll only (no scrub)
-- Cap hover/focus: one-shot left→right slanted shine sweep (disabled under reduced motion)
 
 ---
 
@@ -327,7 +253,7 @@ Interactive 16% bottle orbit (“flavour gravity”).
 
 ### Bottles (orbit angles degrees)
 
-| id | Name | Accent | PNG | angle |
+| id | Name | Accent | WebP | angle |
 |----|------|--------|-----|-------|
 | jamun | Jamun Cask | `#6B2D8B` | 11-jamun-cask… | -90 |
 | mango | Mango Mirage | `#E08A2E` | 12-mango-mirage… | -18 |
@@ -365,45 +291,6 @@ Interactive 16% bottle orbit (“flavour gravity”).
 
 ---
 
-## 6. Range — `#range` `.range-section`
-
-### Purpose
-
-8% / 16% product rail switcher.
-
-### DOM
-
-```
-.section-head.reveal → title + .range-toggle [data-range="8"|"16"]
-.range-meta.reveal → [data-range-intro] + [data-range-count]
-.product-rail[data-product-rail]  (JS-filled .product-card)
-```
-
-### Data (`products` in `app.js`)
-
-- Default active: **16% Bold**
-- Images: `assets/products-webp/{8|16}/sipzy-….webp`
-- 8%: 7 cards, “01—07”, intro easy-drift copy, size 275 ml
-- 16%: 5 cards, “01—05”, intro after-dark copy, size 330 ml
-- Section class `.is-bold` when 16%
-
-### Layout
-
-- Horizontal scroll rail; card min-heights; `--delay` stagger on `.is-in`
-- Swap: `.is-swapping` opacity/transform transition ~320ms
-- ≤640px: rail columns `min(84vw, 22rem)`; toggle full width
-
-### Behavior
-
-- `IntersectionObserver` threshold `0.12` → `.is-in` once
-- Reduced: immediate `.is-in`, no swap motion
-
-### GSAP/Lenis
-
-- Staggered card enters via ScrollTrigger; toggle can be GSAP crossfade matching opacity/transform
-
----
-
 ## 7. Duo compare — `.duo` `[data-duo]`
 
 ### Purpose
@@ -413,8 +300,8 @@ Side-by-side 8% vs 16% strength statement.
 ### DOM
 
 ```
-article.duo-panel--easy → copy + watermelon-wave 8% PNG
-article.duo-panel--bold → copy + jamun-cask 16% PNG
+article.duo-panel--easy → copy + watermelon-wave 8% WebP
+article.duo-panel--bold → copy + jamun-cask 16% WebP
 ```
 
 ### Layout
@@ -433,7 +320,7 @@ article.duo-panel--bold → copy + jamun-cask 16% PNG
 
 ### Purpose
 
-Three-step serve guide early in the page (after hero ticker, before From fruit to Sipzy).
+Three-step serve guide early in the page (after the hero ticker, before Find your Sipzy).
 
 ### DOM
 
@@ -441,6 +328,11 @@ Three-step serve guide early in the page (after hero ticker, before From fruit t
 .ritual-head → kicker.reveal + h2.ritual-title
 .ritual-grid → 3× .ritual-card.reveal (01 Chill / 02 Pop / 03 Sipzy)
 ```
+
+### Assets
+
+- Step stills: `/assets/chill-it.webp`, `/assets/pop-it.webp`, `/assets/sipzy-it.webp` (`loading="lazy"`)
+- Desktop cap wheel: `/assets/steel-cap.webp`
 
 ### Layout
 
@@ -514,7 +406,7 @@ Closing cream band: black wordmark, social placeholders, tagline, copyright, pin
 - Socials: Instagram / YouTube / TikTok / X circular outline buttons → `#` (wire later); hover turns glyph `--purple`
 - Tagline: Fraunces italic “Good mood.” (`--ink`) + “Sipzy mood.” (`#ffb0d6`)
 - Copyright: “© 2026 Sipzy. All rights reserved.” (DM Sans)
-- Bottom art: inline wave SVG (`#ffb0d6`) + `/assets/products-webp/16/steel cap.png` on the right
+- Bottom art: inline wave SVG (`#ffb0d6`) + `/assets/steel-cap.webp` on the right
 
 ---
 
