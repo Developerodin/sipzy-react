@@ -3,17 +3,6 @@ const NAV_LINKS = [
   { href: '#ritual', label: 'How to Sipzy' },
 ]
 
-function NavAurora() {
-  return (
-    <span className="aurora" aria-hidden="true">
-      <span className="aurora__item" />
-      <span className="aurora__item" />
-      <span className="aurora__item" />
-      <span className="aurora__item" />
-    </span>
-  )
-}
-
 export default function SiteHeader() {
   return (
     <header className="site-header" data-header data-theme="dark">
@@ -39,7 +28,6 @@ export default function SiteHeader() {
         {NAV_LINKS.map(({ href, label }) => (
           <a key={href} href={href}>
             {label}
-            <NavAurora />
           </a>
         ))}
       </nav>
