@@ -1988,6 +1988,31 @@ input {
     background-position: -80% 100%;
   }
 }
+@media (max-width: 900px) {
+  .contact h2 {
+    transform: translate3d(0, 28px, 0);
+  }
+  .contact em.pour-fill {
+    padding-inline-start: 0.08em;
+    background-size: 200% 170%;
+    background-position: -80% 100%;
+    clip-path: inset(100% -0.12em -0.25em -0.12em);
+  }
+  .contact em.pour-fill.is-filled {
+    animation: pour-fill-rise 6900ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  }
+}
+@keyframes pour-fill-rise {
+  0% {
+    clip-path: inset(100% -0.12em -0.25em -0.12em);
+  }
+  78% {
+    clip-path: inset(-0.5em -0.12em -0.25em -0.12em);
+  }
+  100% {
+    clip-path: inset(-0.5em -0.12em -0.25em -0.12em);
+  }
+}
 
 /* —— Pour card (enquire form) —— */
 .pour-card {
@@ -2697,6 +2722,7 @@ html.gated #content {
     color: #ffb0d6;
     background-image: none;
     -webkit-text-fill-color: #ffb0d6;
+    clip-path: none;
     animation: none !important;
   }
 }

@@ -420,7 +420,7 @@ Sticky horizontal push: orange manifesto slides away; cream contact slides in.
 
 ### Contact visual
 
-- Ink background; pour-fill gradient text effect when filled
+- Ink background; pour-fill gradient text effect when filled. At `max-width: 900px` the finished wave is revealed with `clip-path` so the top of “next” is not a background-size repaint
 - Static fruit props (`/assets/props/*.webp`) cropped on the panel edges: all seven on desktop (corners plus extras on the top and bottom), cranberry / orange / watermelon / mint-lime in the four corners at `max-width: 900px`. Pointer-events off; headline stays above them
 
 `#contact` stays on this manifesto panel. Header “Say hello” still covers here.
