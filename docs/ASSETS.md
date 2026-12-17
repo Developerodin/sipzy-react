@@ -120,7 +120,7 @@ Pour card reuses `/assets/steel-cap.webp` (lazy).
 | Ritual | three step WebPs; `steel-cap.webp` on desktop |
 | Find Sipzy | five 16% bottle WebPs |
 | Duo | watermelon 8% WebP + jamun 16% WebP |
-| Manifesto / Contact | none |
+| Manifesto / Contact | seven fruit props on the contact edge frame |
 | Pour card | `steel-cap.webp` |
 | Footer | black logo; inline wave SVG; `steel-cap.webp` |
 

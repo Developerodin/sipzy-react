@@ -179,6 +179,71 @@ export default function ManifestoContact() {
             id="contact"
             data-mc-to
           >
+            <div className="contact-props" aria-hidden="true">
+              <img
+                className="contact-prop contact-prop--cranberry"
+                src="/assets/props/cranberry.webp"
+                alt=""
+                width="495"
+                height="475"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                className="contact-prop contact-prop--mango"
+                src="/assets/props/mango.webp"
+                alt=""
+                width="601"
+                height="414"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                className="contact-prop contact-prop--jamun"
+                src="/assets/props/jamun.webp"
+                alt=""
+                width="530"
+                height="406"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                className="contact-prop contact-prop--orange"
+                src="/assets/props/orange.webp"
+                alt=""
+                width="571"
+                height="451"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                className="contact-prop contact-prop--watermelon"
+                src="/assets/props/watermelon.webp"
+                alt=""
+                width="543"
+                height="448"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                className="contact-prop contact-prop--lemon"
+                src="/assets/props/lemon.webp"
+                alt=""
+                width="523"
+                height="498"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                className="contact-prop contact-prop--mint"
+                src="/assets/props/mint-lime.webp"
+                alt=""
+                width="484"
+                height="468"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
             <p className="kicker reveal">Stockists · Events · Collaborations</p>
             <h2 className="reveal">
               Let’s make the

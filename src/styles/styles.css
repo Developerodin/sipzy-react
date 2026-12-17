@@ -1645,7 +1645,7 @@ input {
   z-index: -1;
   width: 32rem;
   height: 32rem;
-  border: 7rem solid var(--pink);
+  border: 7rem solid var(--acid);
   border-radius: 50%;
   opacity: 0.9;
 }
@@ -1864,6 +1864,99 @@ input {
 .contact h2 {
   font-size: clamp(4rem, 9vw, 10rem);
   line-height: 1.08;
+}
+.contact .kicker,
+.contact h2 {
+  position: relative;
+  z-index: 1;
+}
+.contact-props {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+}
+.contact-prop {
+  position: absolute;
+  width: auto;
+  height: auto;
+  max-width: clamp(13rem, 28vh, 18rem);
+  max-height: clamp(13rem, 28vh, 18rem);
+  object-fit: contain;
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.28));
+  pointer-events: none;
+}
+.contact-prop--cranberry {
+  top: -1.25rem;
+  left: -2.75rem;
+  transform: rotate(-8deg);
+}
+.contact-prop--mango {
+  top: -1.75rem;
+  left: 18%;
+  transform: rotate(6deg);
+}
+.contact-prop--jamun {
+  top: -1.5rem;
+  right: 26%;
+  transform: rotate(-5deg);
+}
+.contact-prop--orange {
+  top: -1.15rem;
+  right: -2.5rem;
+  transform: rotate(8deg);
+}
+.contact-prop--watermelon,
+.contact-prop--lemon,
+.contact-prop--mint {
+  max-width: clamp(10rem, 22vh, 14rem);
+  max-height: clamp(10rem, 22vh, 14rem);
+}
+.contact-prop--watermelon {
+  bottom: 1.35rem;
+  right: -2.6rem;
+  transform: rotate(-8deg);
+}
+.contact-prop--lemon {
+  bottom: 1.1rem;
+  left: 32%;
+  transform: rotate(5deg);
+}
+.contact-prop--mint {
+  bottom: 1.5rem;
+  left: -2.75rem;
+  transform: rotate(8deg);
+}
+@media (max-width: 900px) {
+  .contact-prop--mango,
+  .contact-prop--jamun,
+  .contact-prop--lemon {
+    display: none;
+  }
+  .contact-prop,
+  .contact-prop--watermelon,
+  .contact-prop--lemon,
+  .contact-prop--mint {
+    height: auto;
+    max-width: clamp(8.5rem, 42vw, 11rem);
+    max-height: clamp(8.5rem, 42vw, 11rem);
+  }
+  .contact-prop--cranberry {
+    top: -1rem;
+    left: -2.25rem;
+  }
+  .contact-prop--orange {
+    top: -0.85rem;
+    right: -2rem;
+  }
+  .contact-prop--watermelon {
+    bottom: -2rem;
+    right: -2rem;
+  }
+  .contact-prop--mint {
+    bottom: -1.75rem;
+    left: -2.15rem;
+  }
 }
 .contact em.pour-fill {
   display: inline-block;
@@ -2580,6 +2673,9 @@ html.gated #content {
   }
   .mc-spacer {
     display: none;
+  }
+  .mc-push .contact {
+    min-height: 100svh;
   }
   .ritual-title,
   .ritual-title.is-droppable,
