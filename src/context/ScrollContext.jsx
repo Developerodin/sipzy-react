@@ -167,8 +167,25 @@ export function ScrollProvider({ children }) {
       requestRefresh()
     }
 
+    function syncAgeGateLock() {
+      const instance = lenisRef.current
+      if (!instance) return
+      if (document.documentElement.classList.contains('gated')) {
+        instance.stop()
+      } else {
+        instance.start()
+      }
+    }
+
     createLenis()
+    syncAgeGateLock()
     softSnap.attach()
+
+    const gateObserver = new MutationObserver(syncAgeGateLock)
+    gateObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    })
 
     const onChange = () => {
       if (reduceMotion.matches) {
@@ -180,6 +197,7 @@ export function ScrollProvider({ children }) {
         lenisRef.current.start()
         requestRefresh()
       }
+      syncAgeGateLock()
     }
     reduceMotion.addEventListener('change', onChange)
 
@@ -193,6 +211,7 @@ export function ScrollProvider({ children }) {
     requestRefresh()
 
     return () => {
+      gateObserver.disconnect()
       reduceMotion.removeEventListener('change', onChange)
       window.removeEventListener('scroll', trackScrollDirection)
       window.removeEventListener('load', onWindowLoad)

@@ -400,6 +400,7 @@ export function createSoftSnapController({
    */
   function handleVirtualScroll(data) {
     if (destroyed || isReducedMotion()) return true
+    if (document.documentElement.classList.contains('gated')) return true
 
     const now = performance.now()
     lastUserInputAt = now

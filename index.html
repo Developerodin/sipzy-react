@@ -31,6 +31,20 @@
       content="Sipzy pre-mixed cocktails in punchy fruit flavours. Sip. Chill. Repeat."
     />
     <title>Sipzy — Sip. Chill. Repeat.</title>
+    <script>
+      try {
+        if (!localStorage.getItem('age-ok:sipzy')) throw 0
+      } catch {
+        document.documentElement.classList.add('gated')
+      }
+    </script>
+    <style>
+      html.gated,
+      html.gated body {
+        background: #5d145f;
+        overflow: hidden;
+      }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

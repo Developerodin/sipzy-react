@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { ScrollProvider } from './context/ScrollContext'
 import { useAnchorScroll } from './hooks/useAnchorScroll'
 import { useReveal } from './hooks/useReveal'
+import AgeGate from './components/AgeGate'
 import SkipLink from './components/SkipLink'
 import SiteHeader from './components/SiteHeader'
 import HeroScroll from './components/HeroScroll'
@@ -18,10 +19,10 @@ function SipzySite() {
   useReveal(rootRef)
 
   return (
-    <div ref={rootRef}>
+    <div id="content" ref={rootRef}>
       <SkipLink />
       <SiteHeader />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <HeroScroll />
         <Ritual />
         <FindYourSipzy />
@@ -36,6 +37,7 @@ function SipzySite() {
 export default function App() {
   return (
     <ScrollProvider>
+      <AgeGate />
       <SipzySite />
     </ScrollProvider>
   )

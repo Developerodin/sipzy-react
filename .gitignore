@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Designer reference, local only
+Sipzy website reference/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
