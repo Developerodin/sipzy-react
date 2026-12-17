@@ -124,7 +124,7 @@ header.site-header[data-header]
 
 ### Purpose
 
-Scroll-scrubbed ~12s bottle film with staged copy overlays; ticker nested after spacer. Ritual follows the hero in `App`.
+Scroll-scrubbed ~12s bottle film with staged copy overlays; ticker nested after spacer. Fruit range follows the hero in `App`.
 
 ### DOM structure
 
@@ -224,6 +224,36 @@ Infinite brand-line marquee sitting over/after hero scrub.
 
 ---
 
+## 3a. Pick your fruit — `#range` `.fruit-range`
+
+### Purpose
+
+8% / 16% flavour strip immediately after the ticker. Columns do not navigate.
+
+### DOM
+
+```
+section#range.fruit-range[data-bold]
+  .range-head → h2 + intro[aria-live] + .switch
+  ul.columns → li[style --ground/--on] > .fruit-col[tabindex=0]
+    img.col-prop + img.pack + .col-text (strong + .tagline + .meta)
+  .rail-nav → .round prev/next (≤900px)
+```
+
+### Assets
+
+- Bottles: `/assets/range/{slug}.webp`
+- Hover props: `/assets/props/{fruit}.webp`
+- Lazy, async decode; only the active line is mounted
+
+### Layout / hover
+
+- Desktop ≥901px + `(hover: hover)`: hovered/focused column `flex-grow: 2`; pack `rotate(-6deg) scale(1.05)`; prop fades in from `scale: 0.6`
+- ≤900px: horizontal snap scroller; taglines visible; rail scrolls by `0.62 * innerWidth`
+- 16% Bold: section chrome `--ink` / `--cream` (`data-bold="true"`)
+
+---
+
 ## 5. Find your Sipzy — `#find` `[data-find-sipzy]`
 
 ### Purpose
@@ -320,7 +350,7 @@ article.duo-panel--bold → copy + jamun-cask 16% WebP
 
 ### Purpose
 
-Three-step serve guide early in the page (after the hero ticker, before Find your Sipzy).
+Three-step serve guide early in the page (after Pick your fruit, before Find your Sipzy).
 
 ### DOM
 
@@ -389,6 +419,28 @@ Sticky horizontal push: orange manifesto slides away; cream contact slides in.
 ### Contact visual
 
 - Cream; pour-fill gradient text effect when filled
+
+`#contact` stays on this manifesto panel. Header “Say hello” still covers here.
+
+---
+
+## 9a. Pour card — `#enquire` `.pour-card`
+
+### Purpose
+
+Last section above the footer. Stock / event / collab / find form. Does not steal `#contact`.
+
+### Layout
+
+- Two columns ≥861px: headline + steel cap (rotated −14°) | form
+- ≤860px: stack; cap hidden
+- Purple (`--purple`) / cream chrome; send button `--acid`
+
+### Form
+
+- Intent chips rewrite the message label
+- Name, email, message required (reference error copy)
+- Hidden honeypot `website`; no network POST — success UI only
 
 ---
 

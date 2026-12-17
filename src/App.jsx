@@ -6,10 +6,12 @@ import AgeGate from './components/AgeGate'
 import SkipLink from './components/SkipLink'
 import SiteHeader from './components/SiteHeader'
 import HeroScroll from './components/HeroScroll'
+import FruitRange from './components/FruitRange'
 import Ritual from './components/Ritual'
 import FindYourSipzy from './components/FindYourSipzy'
 import DuoCompare from './components/DuoCompare'
 import ManifestoContact from './components/ManifestoContact'
+import PourCard from './components/PourCard'
 import SiteFooter from './components/SiteFooter'
 import './styles/styles.css'
 
@@ -24,10 +26,12 @@ function SipzySite() {
       <SiteHeader />
       <main id="main" tabIndex={-1}>
         <HeroScroll />
+        <FruitRange />
         <Ritual />
         <FindYourSipzy />
         <DuoCompare />
         <ManifestoContact />
+        <PourCard />
       </main>
       <SiteFooter />
     </div>

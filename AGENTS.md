@@ -56,11 +56,13 @@ Wrapped in `ScrollProvider`:
 
 1. `SkipLink` / `SiteHeader`
 2. `HeroScroll` — scroll-scrubbed bottle film + ticker
-3. `Ritual` — Chill / Pop / Sipzy serve guide
-4. `FindYourSipzy` — 16% bottle orbit
-5. `DuoCompare` — 8% vs 16% panels
-6. `ManifestoContact` — sticky horizontal push → contact
-7. `SiteFooter`
+3. `FruitRange` — 8% / 16% flavour columns
+4. `Ritual` — Chill / Pop / Sipzy serve guide
+5. `FindYourSipzy` — 16% bottle orbit
+6. `DuoCompare` — 8% vs 16% panels
+7. `ManifestoContact` — sticky horizontal push → contact
+8. `PourCard` — enquire form
+9. `SiteFooter`
 
 ## Key directories
 
@@ -73,7 +75,7 @@ Wrapped in `ScrollProvider`:
 | `src/lib/scroll/heroConfig.js` | Hero stage/snap progress, `HERO_FPS`, Lenis + snap tunables |
 | `src/lib/scroll/requestRefresh.js` | Debounced `ScrollTrigger.refresh` with settle/scroll deferral |
 | `src/lib/scroll/heroDebug.js` | Dev-only `?nosnap` / `?novideo` / `?heroDebug=1` HUD |
-| `src/data/` | `findBottles` |
+| `src/data/` | `findBottles`, `fruitRange` |
 | `public/assets/` | Media; reference as `/assets/...` in JSX and CSS |
 | `.agents/skills/gsap-*` | Official GSAP skills — read before motion/scroll changes |
 | `docs/SECTION-MAP.md` | Layout, breakpoints, scroll/hover behavior (source of truth) |

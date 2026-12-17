@@ -72,24 +72,63 @@ All four are below the fold: `loading="lazy"`, `decoding="async"`.
 
 ---
 
-## 5. Section → asset matrix
+## 5. Fruit range bottles and props
+
+Labeled bottle shots live in `/assets/range/`. Hover fruit props live in `/assets/props/`. Both are below the fold: `loading="lazy"`, `decoding="async"`, with intrinsic `width` / `height`. Only the active line (8% or 16%) is in the DOM.
+
+### Range bottles
+
+| File | Line | Name | Size |
+|------|------|------|------|
+| `jamun-shot.webp` | 8% | Jamun Shot | 283×1140 |
+| `mango-mood.webp` | 8% | Mango Mood | 284×1140 |
+| `watermelon-wave.webp` | 8% | Watermelon Wave | 284×1141 |
+| `orange-voltage.webp` | 8% | Orange Voltage | 283×1141 |
+| `cranberry-affair.webp` | 8% | Cranberry Affair | 284×1141 |
+| `mojito-drift.webp` | 8% | Mojito Drift | 284×1141 |
+| `lemonade-twist.webp` | 8% | Lemonade Twist | 285×1141 |
+| `jamun-cask.webp` | 16% | Jamun Cask | 292×1181 |
+| `mango-mirage.webp` | 16% | Mango Mirage | 293×1182 |
+| `orange-oak.webp` | 16% | Orange Oak | 293×1182 |
+| `cranberry-cellar.webp` | 16% | Cranberry Cellar | 293×1182 |
+| `mojito-heritage.webp` | 16% | Mojito Heritage | 292×1182 |
+
+### Fruit props
+
+| File | Size | Flavours |
+|------|------|----------|
+| `jamun.webp` | 530×406 | Jamun Shot, Jamun Cask |
+| `mango.webp` | 601×414 | Mango Mood, Mango Mirage |
+| `watermelon.webp` | 543×448 | Watermelon Wave |
+| `orange.webp` | 571×451 | Orange Voltage, Orange Oak |
+| `cranberry.webp` | 495×475 | Cranberry Affair, Cranberry Cellar |
+| `mint-lime.webp` | 484×468 | Mojito Drift, Mojito Heritage |
+| `lemon.webp` | 523×498 | Lemonade Twist |
+
+Pour card reuses `/assets/steel-cap.webp` (lazy).
+
+---
+
+## 6. Section → asset matrix
 
 | Section | Assets mounted |
 |---------|----------------|
 | Header | white + black logos |
 | Hero | poster WebP + web/mobile WebM (MP4 fallback) |
 | Ticker | none (text only) |
+| Fruit range | 8% or 16% labeled bottles + fruit props |
 | Ritual | three step WebPs; `steel-cap.webp` on desktop |
 | Find Sipzy | five 16% bottle WebPs |
 | Duo | watermelon 8% WebP + jamun 16% WebP |
 | Manifesto / Contact | none |
+| Pour card | `steel-cap.webp` |
 | Footer | black logo; inline wave SVG; `steel-cap.webp` |
 
 ---
 
-## 6. Loading rules
+## 7. Loading rules
 
 1. New sections ship rasters as WebP and video as WebM, with an MP4 fallback for scrub or autoplay film. Logos stay SVG.
-2. Preload above-the-fold media. The hero poster and the matching hero WebM are preloaded from `index.html`. Do not preload Find, Duo, Ritual, or footer images.
+2. Preload above-the-fold media. The hero poster and the matching hero WebM are preloaded from `index.html`. Do not preload Find, Duo, Ritual, fruit range, pour card, or footer images.
 3. Below-the-fold images use `loading="lazy"`, `decoding="async"`, and explicit `width` / `height`.
 4. Do not lazy-load the header logos or the hero film (`preload="auto"`; the scrub needs the whole file).
