@@ -75,9 +75,7 @@ export default function PourCard() {
     >
       <div className="pour-card-copy">
         <h2 className="reveal">
-          Let’s make the
-          <br />
-          next pour pop.
+        Cocktails that come ready for the moment.
         </h2>
         <p className="pour-lead">
           Stock it, pour it at your event, or make something with us.
